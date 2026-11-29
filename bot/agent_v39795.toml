@@ -1,0 +1,14 @@
+#:schema https://rlbot.org/schemas/agent.json
+# Version v39795 de s10 (meilleure du ladder, session 14) en argmax (sans trace).
+[settings]
+agent_id = "ensisa/rlagent/v39795"
+name = "v39795"
+run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle\\pool\\actor_0039795094002.pt"
+run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle/pool/actor_0039795094002.pt"
+hivemind = false
+
+[details]
+description = "s10, version v39795 (meilleure du ladder, session 14). Hors ligne uniquement."
+developer = "Équipe projet RL — ENSISA"
+language = "rlgym"
+tags = ["1v1"]

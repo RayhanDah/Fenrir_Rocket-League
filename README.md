@@ -7,22 +7,24 @@ lui-même dans **RocketSim** (la physique de Rocket League, sans graphismes et b
 
 ## Résultats
 
-État au 26/11/2026, version **v33875** (le bot fourni dans `bot/model.pt`).
+État au 29/11/2026, version **v39795** (le bot fourni dans `bot/model.pt`).
 
-**Dans le vrai jeu** (RLBot, matchs de 5 minutes, 120 FPS) :
+**Dans le vrai jeu** (RLBot, matchs de 5 minutes, 120 FPS, chaque adversaire joué dans les deux couleurs) :
 
 | Adversaire | Résultat |
 |---|---|
-| v30160 (version précédente du bot) | BO3 gagné 2-1 : 6-2, 7-4, 5-6 (prolongation) |
-| Necto (bot RL de référence de la communauté RLBot) | victoire 6-4 (v30160 : 4 victoires sur 4) |
-| Psyonix All-Star (meilleure IA du jeu de base) | battu par toutes nos versions testées depuis novembre (jusqu'à 15-3) |
-| Nexto (successeur de Necto) | défaite 4-11 (v30160 : 3-13, 3-15, 3-11). C'est le prochain objectif |
+| v33875 (version précédente du bot) | 2 victoires sur 2 : 6-5, 5-4 |
+| v37780 (session 13, à égalité avec v33875 sur 25 matchs) | 3 victoires, 1 défaite : 3-4, 8-7, 6-3, 9-4 |
+| v41400 (dernière version de la même session) | BO5 gagné 5-0 : 6-4, 5-4, 5-3, 7-2, 6-3 |
+| Necto (bot RL de référence de la communauté RLBot) | 2 victoires sur 2 : 10-2, 12-4 |
+| Psyonix All-Star (meilleure IA du jeu de base) | battu par toutes nos versions testées depuis novembre (jusqu'à 17-0) |
+| Nexto (successeur de Necto) | 2 défaites : 7-8, 3-9 (v33875 : 4-11 ; v37780 : 12 défaites sur 12). C'est le prochain objectif |
 
-**En simulation** (24 matchs 1v1) : 23 victoires sur 24 contre Necto (74 % des buts) ; contre Nexto, 9 victoires,
-1 nul, 14 défaites (47 % des buts, contre 40 % pour v30160) ; 55 % des buts contre v30160. Le bot dispute
-maintenant les kickoffs (1re touche dans 31 à 46 % des kickoffs contre Necto et Nexto, contre 0 % avant).
+**En simulation** (24 matchs 1v1) : 24 victoires sur 24 contre Necto (76 % des buts) ; contre Nexto, 12 victoires,
+4 nuls, 8 défaites (55 % des buts, contre 46-47 % pour v33875 et v37780) : la première version qui bat Nexto en
+simulation. Contre Nexto, le bot gagne 78 % des kickoffs à 3 s.
 
-Entraînement : près de **34 milliards de steps** de jeu simulé, jusqu'à **~165 000 steps/s** sur Kaggle (TPU v5e-8,
+Entraînement : plus de **41 milliards de steps** de jeu simulé, jusqu'à **~165 000 steps/s** sur Kaggle (TPU v5e-8,
 224 cœurs CPU pour la simulation).
 
 ---
@@ -125,12 +127,12 @@ Les collision meshes ne sont pas fournis : chacun les extrait de son propre jeu 
 ├── configs/          default.yaml, profils machine (laptop, kaggle…) et profils de run (s2 → s10)
 ├── scripts/          benchmarks, évaluation, audits de style, visualisation, export du bot, préparation cloud
 ├── cloud/            notebooks Kaggle / Colab et synchronisation
-├── bot/              bot RLBot v5, poids de v33875 (model.pt) et configurations de matchs
+├── bot/              bot RLBot v5, poids de v39795 (model.pt) et configurations de matchs
 ├── tests/
 └── docs/             architecture, sprint 1, notes de conception des runs
 ```
 
-Le bot fourni (`bot/model.pt`) est la version v33875. Non versionnés : `collision_meshes/` et `runs/` (checkpoints,
+Le bot fourni (`bot/model.pt`) est la version v39795. Non versionnés : `collision_meshes/` et `runs/` (checkpoints,
 pool, métriques).
 
 ---
@@ -147,6 +149,8 @@ pool, métriques).
 | s10, session 10 | sparring contre Nexto et imitation de Nexto | l'imitation fait chuter le bot : abandonnée |
 | s10, session 11 | sparring contre quatre bots (Nexto, GalactusV2, Kira, Rain) | v30160 bat v25785 3-1 et Necto 2-0 dans le vrai jeu |
 | s10, session 12 | paliers kickoff, contacts, boost, tir cadré, mobilité | v33875 dispute les kickoffs, bat v30160 2-1 et Necto 6-4 |
+| s10, session 13 | paliers boost, mobilité, bump du gardien, aériennes rapides | v37780 garde mieux son boost, mais fait jeu égal avec v33875 (13-12) |
+| s10, session 14 | palier « sortir le défenseur » (bump ou démo du dernier défenseur) | v39795 bat v33875, v37780 et Necto, perd 7-8 et 3-9 contre Nexto ; le bump du défenseur reste rare |
 
 Le détail de chaque session est dans [`docs/REFONTE_S10.md`](docs/REFONTE_S10.md).
 

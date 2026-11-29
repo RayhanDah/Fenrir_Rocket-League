@@ -1019,3 +1019,40 @@ Décisions du PO après la série du 26/11, et ce qu'il a vu dans les matchs :
   (plafond du garde-fou relevé de 3 à 5 %, comme les autres termes renforcés), `slow_turn` 0,21 %, `powerslide` 0,07 %,
   `fast_aerial` et `keeper_bump` 0 % (gestes absents en argmax : ce sont la politique échantillonnée et les Setters qui
   doivent les faire apparaître).
+
+### Résultat de la session 13 (Kaggle TPU, 27/11/2026)
+- 33,88 → 37,78 G steps, ~136 000 steps/s, aucun retour en arrière. Paliers franchis : mobilite (33,89 G),
+  boost_plus (34,40), mobilite_x5 (34,91), bump_gardien (35,50) ; aeriennes_rapides jusqu'à la fin.
+- Écart face à l'ancre v33875 : de ~0 à −70 pendant mobilite_x5 et bump_gardien, remonté à +22…+35 en fin de run.
+  Meilleure version : v37780 (1041), 61 % contre v33875 sur l'échelle.
+- Boost nettement mieux géré (boost moyen contre Nexto 28,5 → 35,6, sous 10 de boost 43 → 31 %), démos 0,12 → 0,35 / min.
+  `keeper_bump` sans effet : la situation « balle sur le capot face au gardien » n'arrive que 0,08 fois par minute.
+- Vrai jeu (27-28/11, 48 matchs) : v37780 et v33875 à égalité (13-12, buts 154-153), v37780 bat Necto 9-2 et perd ses
+  12 matchs contre Nexto. L'orange gagne 72 % des matchs entre nos bots, même avec le même modèle des deux côtés : le
+  code du bot est symétrique (vérifié sur 12 000 ticks rejoués en miroir), l'écart vient du jeu. Depuis, chaque
+  confrontation se joue dans les deux couleurs.
+
+## 20. Session 14 : palier 30, sortir le défenseur (28/11/2026)
+Le PO voit v37780 enchaîner les flicks sur le dernier défenseur en attaque, sans jamais le bumper ni le démolir.
+
+- `keeper_bump` élargi (`env/rewards.py`) : la situation devient « notre possession dans le camp adverse » (balle à moins
+  de 1 000 uu, nous plus près qu'eux) avec le dernier défenseur entre la balle et le but, jusqu'à 3 000 uu du fond du
+  filet et à moins de 2 500 uu de nous. La démo paie aussi. Poids 3, 40 s entre deux paiements.
+- Mesuré avant le lancement sur v37780 : 1 à 2 situations / min (13 à 27 fois plus qu'avec l'ancienne définition),
+  bump ou démo dans 1 à 3 % d'entre elles. Boucle bornée à ~4,5 / min en moyenne, sous un demi-but.
+- `drill_dribble` : le gardien sort une fois sur deux ; bump ou démo du gardien comptent comme une réussite.
+- Palier 29 : au moins 500 M steps et écart face à v33875 ≥ −25. Ancre : v37780. Tests : `tests/test_palier_30.py`.
+
+### Résultat de la session 14 (Kaggle TPU, récupérée le 29/11/2026)
+- 37,78 → 41,40 G steps, ~158 000 steps/s, aucun retour en arrière. aeriennes_rapides maîtrisé à 37,79 G, puis tout
+  le run dans sortir_defenseur.
+- Écart face à l'ancre v37780 en dents de scie : −45 vers 39,0 G, ~0 vers 39,8 G, −36 en fin de run. Meilleure version
+  v39795 (1041, 58 % contre v37780) ; les dernières versions retombent vers 950-985.
+- `keeper_bump` reste faible : 0,05-0,07 % du signal (le tir cadré pèse 240 fois plus). En simulation, v39795 bumpe ou
+  démolit le dernier défenseur dans ~1 % de ces situations contre Nexto (v37780 aussi) ; il y fait moins de flicks
+  (24 → 13,5 %) et plus de tirs, et la part de ces attaques qui finissent en but passe de 8,5 à 12,4 %.
+- Simulation (24 matchs, argmax des deux côtés) : v39795 bat Nexto 12-4-8 (55 % des buts ; v37780 7-3-14 dans le même
+  banc), Necto 24-0-0. Contre Nexto : kickoffs gagnés à 3 s 63 → 78 %, précision 44 → 48 %.
+- Vrai jeu (29/11, `runs/s10_ppo_kaggle/real_2026-11-29/` et `real_2026-11-29b/`, deux couleurs à chaque fois) :
+  v39795 bat v37780 3-1 (26-18), v33875 2-0 (11-9), Necto 2-0 (22-6), v41400 5-0 (29-16) ; perd contre Nexto 7-8 et
+  3-9. v39795 devient le bot.
