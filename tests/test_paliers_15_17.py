@@ -106,7 +106,8 @@ def test_new_stages_are_slow_and_gated_against_v23037(cfg):
 
 
 def test_session_9_continues_from_v23037_and_measures_against_it(cfg):
-    assert cfg["train"]["rollback_to"] is None
+    # session 15 (29/11) : retour à v39795, jamais une version de ces sessions (test_paliers_31_32.py)
+    assert cfg["train"]["rollback_to"] in (None, "pool/actor_0039795094002.pt")
     assert V23037 in cfg["selfplay"]["anchors"]
 
 

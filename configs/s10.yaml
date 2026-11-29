@@ -28,7 +28,10 @@ train:
   # classement) bat v18540 112-60, mais v18540 fait mieux contre Necto (86-7-7 contre 79-15-6) : écart trop faible pour
   # jeter 380 M steps et le critique qui va avec. v13600 reste dans guard.json (manual_rollbacks) : il ne rejouerait pas.
   # Session 9 (20/11) : on continue depuis la fin de la session 8 (23,04 G = v23037, le bot actuel), sans retour.
-  rollback_to: null
+  # Session 15 (29/11, décision PO, dernier run) : retour à v39795, meilleure du ladder de la session 14 et bot 1.0
+  # (vrai jeu : 7-3, 5-0 contre v41400 la fin de run, 7-8 / 3-9 contre Nexto). La fin de la session 14 avait reculé
+  # (écart à v37780 −36, v413xx 950-985 au ladder contre 1041). Les compteurs restent ceux de 41,40 G.
+  rollback_to: pool/actor_0039795094002.pt
   rollback_critic_warmup_iters: 50
   # Jalons complets (acteur + critique + optimiseur) hors rotation, pour que le garde-fou ait où revenir.
   milestone_every_steps: 250_000_000
@@ -457,6 +460,19 @@ curriculum:
       rewards: {keeper_bump: 3.0}
       blend_steps: 200_000_000
       min_steps: 500_000_000
+      # Session 15 : 3,62 G steps déjà faits à ce palier → on passe à la consolidation dès la reprise.
+      advance: {goals_per_min: 0}
+    # Paliers 31-32, dernier run (29/11, décision PO) : consolider, rien de nouveau à apprendre. Aucune récompense ne
+    # change ; seul le lr baisse. À lr fixe (1e-4 depuis le palier 3 « avance »), le self-play oscille : sessions 12-14,
+    # la meilleure version arrive en cours de run puis l'écart à l'ancre retombe (session 14 : +4 → −45 → 0 → −36). On
+    # divise le pas de l'acteur par 2 puis par 4 ; le critique suit un cran plus tard pour rester juste. Repère : v39795
+    # (ancre, porte du garde-fou).
+    - name: consolidation
+      ppo: {lr_actor: 5.0e-5, lr_critic: 1.0e-4}
+      min_steps: 1_500_000_000
+      advance: {goals_per_min: 0}
+    - name: affinage
+      ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
 selfplay:
   hist_prob: 0.25
   # Sparring contre des bots externes (selfplay.sparring, algo/worker.py). Session 10 (22/11) : Nexto seul, 10 %.
@@ -501,10 +517,11 @@ selfplay:
   # v23037) ; repère des paliers 18-20.
   # v30160 : fin de la session 11, repère des paliers 21-25. v33875 : fin de la session 12 et bot actuel (26/11 : 2-1
   # contre v30160, 6-4 contre Necto dans le vrai jeu) ; repère des paliers 26-29. v37780 : meilleure du ladder de la
-  # session 13 (13-12 contre v33875 dans le vrai jeu, 9-2 contre Necto) ; repère du palier 30.
+  # session 13 (13-12 contre v33875 dans le vrai jeu, 9-2 contre Necto) ; repère du palier 30. v39795 : meilleure de la
+  # session 14 et bot 1.0, point de départ et repère des paliers 31-32.
   anchors: [runs/s6_spo_kaggle, pool/actor_0005315235148.pt, pool/actor_0006800183709.pt, pool/actor_0007000329112.pt,
             pool/actor_0007565061406.pt, pool/actor_0008100114172.pt, pool/actor_0008400059217.pt,
             pool/actor_0013535043833.pt, pool/actor_0013600266923.pt, pool/actor_0013720292116.pt,
             pool/actor_0018160005774.pt, checkpoints/ckpt_0023037887394.pt, pool/actor_0025785348226.pt, pool/actor_0030160068410.pt,
-            pool/actor_0033875014025.pt, pool/actor_0037780085008.pt]
+            pool/actor_0033875014025.pt, pool/actor_0037780085008.pt, pool/actor_0039795094002.pt]
   anchor_prob: 0.5                 # 12,5 % des épisodes

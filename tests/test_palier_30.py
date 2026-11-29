@@ -32,7 +32,7 @@ def stage(cfg, name):
 # --------------------------------------------------------------------------- configuration
 def test_stage_30_is_last_and_changes_only_keeper_bump(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-2:] == ["aeriennes_rapides", "sortir_defenseur"]
+    assert names[-4:-2] == ["aeriennes_rapides", "sortir_defenseur"]      # paliers 31-32 ensuite (session 15)
     w = weights(cfg)
     a, b = w["aeriennes_rapides"], w["sortir_defenseur"]
     assert {k for k in set(a) | set(b) if a.get(k, 0.0) != b.get(k, 0.0)} == {"keeper_bump"}
@@ -45,7 +45,8 @@ def test_stage_29_now_gated_and_stage_30_blended(cfg):
     assert s29["min_steps"] == 500_000_000
     assert s29["advance"] == {"goals_per_min": 2.0, "ladder/gap/actor_0033875014025": -25}
     s30 = stage(cfg, "sortir_defenseur")
-    assert s30["blend_steps"] >= 200_000_000 and s30["min_steps"] >= 500_000_000 and "advance" not in s30
+    assert s30["blend_steps"] >= 200_000_000 and s30["min_steps"] >= 500_000_000
+    assert s30["advance"] == {"goals_per_min": 0}                    # session 15 : passe dès la reprise
     assert V37780 in cfg["selfplay"]["anchors"]
 
 

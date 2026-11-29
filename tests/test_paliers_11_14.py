@@ -68,7 +68,8 @@ def test_aerien_hands_over_and_new_stages_are_slow_and_gated(cfg):
 
 
 def test_session_8_continues_without_rollback_and_measures_against_v18160(cfg):
-    assert cfg["train"]["rollback_to"] is None
+    # session 15 (29/11) : retour à v39795, jamais une version de ces sessions (test_paliers_31_32.py)
+    assert cfg["train"]["rollback_to"] in (None, "pool/actor_0039795094002.pt")
     assert V18160 in cfg["selfplay"]["anchors"]
 
 
