@@ -170,7 +170,7 @@ def reject_milestones(run_dir: Path, spans: List[tuple]) -> List[str]:
     pendant la chute, avait la même note que celui de 27,25 G et gagnait l'égalité par son step)."""
     moved = []
     for st, p in list_milestones(run_dir):
-        if any(int(lo) < st <= int(hi) for lo, hi in spans):
+        if any(lo < st <= hi for lo, hi in spans):          # hi peut valoir +inf (reject_after) : pas d'int()
             out = p.parent / "rejected"
             out.mkdir(exist_ok=True)
             p.replace(out / p.name)

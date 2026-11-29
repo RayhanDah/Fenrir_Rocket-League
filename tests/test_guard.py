@@ -10,7 +10,7 @@ import torch
 from rlagent.guard import TrainingGuard
 from rlagent.selfplay.ladder import CURRENT, Ladder
 from rlagent.selfplay.pool import OpponentPool
-from rlagent.train import list_milestones, pick_milestone
+from rlagent.train import list_milestones, pick_milestone, reject_milestones
 
 GUARD = {"enabled": True, "max_drop": 120.0, "max_share": 0.25, "min_entropy": 1.5, "patience": 3, "warmup_iters": 2,
          "max_rollbacks": 2}
@@ -173,6 +173,19 @@ def _fake_cfg(**over):
     for k, v in over.items():
         cfg[k].update(v)
     return cfg
+
+
+def test_reject_milestones_after_a_step_with_open_span(tmp_path):
+    """train.rollback_to vers une version plus ancienne que des jalons existants (session 15 : v39795, jalons jusqu'à
+    41,25 G) : reject_after passe la borne +inf ; int(inf) plantait au démarrage, avant le premier step."""
+    d = tmp_path / "checkpoints" / "milestones"
+    d.mkdir(parents=True)
+    for st in (39_500_194_535, 39_750_287_544, 40_000_345_043, 41_250_343_014):
+        (d / f"ckpt_{st:013d}.pt").write_bytes(b"")
+    moved = reject_milestones(tmp_path, [(39_795_094_002, float("inf"))])
+    assert moved == ["ckpt_0040000345043.pt", "ckpt_0041250343014.pt"]
+    assert [s for s, _ in list_milestones(tmp_path)] == [39_500_194_535, 39_750_287_544]
+    assert reject_milestones(tmp_path, [(10, 39_500_194_535)]) == ["ckpt_0039500194535.pt"]   # borne haute incluse
 
 
 def test_rollback_to_a_pool_version_then_critic_warmup(tmp_path):
