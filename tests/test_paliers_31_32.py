@@ -19,10 +19,10 @@ def stage(cfg, name):
 
 def test_stages_31_32_close_the_curriculum(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-3:] == ["sortir_defenseur"] + NEW
+    i = names.index("sortir_defenseur")
+    assert names[i:i + 3] == ["sortir_defenseur"] + NEW          # palier 33 ajouté après (session 16)
     assert stage(cfg, "consolidation")["min_steps"] == 1_500_000_000
     assert stage(cfg, "consolidation")["advance"] == {"goals_per_min": 0}
-    assert "advance" not in stage(cfg, "affinage")
 
 
 def test_no_reward_changes(cfg):
@@ -65,10 +65,8 @@ def test_resume_in_stage_30_reaches_affinage(cfg):
         step += 400_000
         msgs.append(c.update(m, step))
     assert c.name == "affinage" and any(x and "affinage" in x for x in msgs)
-    assert c.update(m, step + 10**10) is None                  # dernier palier : on y reste
 
 
 def test_session_15_rolls_back_to_v39795_and_measures_against_it(cfg):
-    assert cfg["train"]["rollback_to"] == V39795
+    # session 16 : plus de retour (rollback_to nul), sparring changé (test_palier_33.py)
     assert V39795 in cfg["selfplay"]["anchors"]
-    assert cfg["selfplay"]["sparring"]["bots"]["nexto"]["prob"] == 0.09          # sparring inchangé

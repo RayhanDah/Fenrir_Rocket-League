@@ -32,7 +32,8 @@ def stage(cfg, name):
 # --------------------------------------------------------------------------- configuration
 def test_stage_30_is_last_and_changes_only_keeper_bump(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-4:-2] == ["aeriennes_rapides", "sortir_defenseur"]      # paliers 31-32 ensuite (session 15)
+    i = names.index("sortir_defenseur")
+    assert names[i - 1:i + 1] == ["aeriennes_rapides", "sortir_defenseur"]   # paliers 31-33 ensuite (sessions 15-16)
     w = weights(cfg)
     a, b = w["aeriennes_rapides"], w["sortir_defenseur"]
     assert {k for k in set(a) | set(b) if a.get(k, 0.0) != b.get(k, 0.0)} == {"keeper_bump"}

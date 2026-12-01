@@ -31,7 +31,9 @@ train:
   # Session 15 (29/11, décision PO, dernier run) : retour à v39795, meilleure du ladder de la session 14 et bot 1.0
   # (vrai jeu : 7-3, 5-0 contre v41400 la fin de run, 7-8 / 3-9 contre Nexto). La fin de la session 14 avait reculé
   # (écart à v37780 −36, v413xx 950-985 au ladder contre 1041). Les compteurs restent ceux de 41,40 G.
-  rollback_to: pool/actor_0039795094002.pt
+  # Session 16 (01/12, décision PO) : on continue depuis la fin de la session 15 (45,08 G), sans retour : le run
+  # montait encore à la fin (écart à v39795 +90, meilleure v45065 à 14 M steps de la fin).
+  rollback_to: null
   rollback_critic_warmup_iters: 50
   # Jalons complets (acteur + critique + optimiseur) hors rotation, pour que le garde-fou ait où revenir.
   milestone_every_steps: 250_000_000
@@ -473,6 +475,14 @@ curriculum:
       advance: {goals_per_min: 0}
     - name: affinage
       ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
+      # Session 16 : 2,1 G steps déjà faits à ce palier → on passe au sparring fort dès la reprise.
+      advance: {goals_per_min: 0}
+    # Palier 33, session 16 (01/12, décision PO, option A) : en entraînement on égale déjà le Nexto simulé (51 % de
+    # victoires en argmax à la fin de la session 15), mais dans le vrai jeu v39795 perd 0-11 contre Nexto. Plus de
+    # Nexto simulé n'apporterait presque rien : on remet GalactusV2 et Kira, les seuls adversaires disponibles qui battent
+    # Nexto (selfplay.sparring). Aucune récompense ne change, lr de l'affinage gardé. Repères : v45065 et v39795.
+    - name: sparring_fort
+      ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
 selfplay:
   hist_prob: 0.25
   # Sparring contre des bots externes (selfplay.sparring, algo/worker.py). Session 10 (22/11) : Nexto seul, 10 %.
@@ -494,10 +504,14 @@ selfplay:
     # de débit en session 11) pour le self-play.
     # Session 13 (PO, 26/11) : Nexto 9 % (beta repris du checkpoint, 1 = argmax) ; les trois GigaLearn retirés (taux de
     # victoire plat sur toute la session 12 : galactus ~17 %, kira ~17 %, rain ~14 %).
+    # Session 16 (PO, 01/12, palier 33) : Galactus et Kira 4 % chacun, Nexto 9 → 6 % (14 % de sparring en tout).
+    # Calibré le 01/12 (v45065 échantillonné, 24 matchs, part de nos buts, runs/s10_ppo_kaggle/eval_2026-12-01/) :
+    # galactus 1 → 10 %, 0,5 → 16 %, 0,4 → 23 %, 0,3 → 59 % ; kira 1 → 6 %, 0,5 → 26 %, 0,4 → 35 %, 0,3 → 55 % ;
+    # rain 1 → 16 %, 0,5 → 73 % ; nexto 1 → 59 %. Départ à 0,4 (falaise entre 0,3 et 0,5), montée à 25 % de victoires.
     bots:
-      galactus: {prob: 0.0, beta_start: 0.3, promote_score: 0.25}
-      kira: {prob: 0.0, beta_start: 0.3, promote_score: 0.25}
-      nexto: {prob: 0.09, beta_start: 0.5}
+      galactus: {prob: 0.04, beta_start: 0.4, promote_score: 0.25}
+      kira: {prob: 0.04, beta_start: 0.4, promote_score: 0.25}
+      nexto: {prob: 0.06, beta_start: 0.5}
       rain: {prob: 0.0, beta_start: 0.5, promote_score: 0.25}
   pool_every_steps: 5_000_000
   pool_recent: 20
@@ -518,10 +532,12 @@ selfplay:
   # v30160 : fin de la session 11, repère des paliers 21-25. v33875 : fin de la session 12 et bot actuel (26/11 : 2-1
   # contre v30160, 6-4 contre Necto dans le vrai jeu) ; repère des paliers 26-29. v37780 : meilleure du ladder de la
   # session 13 (13-12 contre v33875 dans le vrai jeu, 9-2 contre Necto) ; repère du palier 30. v39795 : meilleure de la
-  # session 14 et bot 1.0, point de départ et repère des paliers 31-32.
+  # session 14 et bot 1.0, point de départ et repère des paliers 31-32. v45065 : meilleure de la session 15, repère du
+  # palier 33.
   anchors: [runs/s6_spo_kaggle, pool/actor_0005315235148.pt, pool/actor_0006800183709.pt, pool/actor_0007000329112.pt,
             pool/actor_0007565061406.pt, pool/actor_0008100114172.pt, pool/actor_0008400059217.pt,
             pool/actor_0013535043833.pt, pool/actor_0013600266923.pt, pool/actor_0013720292116.pt,
             pool/actor_0018160005774.pt, checkpoints/ckpt_0023037887394.pt, pool/actor_0025785348226.pt, pool/actor_0030160068410.pt,
-            pool/actor_0033875014025.pt, pool/actor_0037780085008.pt, pool/actor_0039795094002.pt]
+            pool/actor_0033875014025.pt, pool/actor_0037780085008.pt, pool/actor_0039795094002.pt,
+            pool/actor_0045065233530.pt]
   anchor_prob: 0.5                 # 12,5 % des épisodes
