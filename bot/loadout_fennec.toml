@@ -1,0 +1,63 @@
+#:schema https://rlbot.org/schemas/loadout.json
+# Apparence du BOT : preset sombre et sobre, dans l'esprit des presets pros (Mawkzy).
+# Purement visuel. La Fennec utilise la hitbox Octane, celle de l'entraînement (RocketSim) : la physique ne change pas.
+#
+# Réglable (wiki.rlbot.org/v5/botmaking/bot-loadouts) : car_id, decal_id, wheels_id, boost_id, antenna_id, hat_id,
+# paint_finish_id, custom_finish_id, engine_audio_id, trails_id, goal_explosion_id, team_color_id, custom_color_id,
+# une peinture par objet (section .paint), un look pour le bleu et un pour l'orange. 0 = rien / objet par défaut.
+# Numéros des objets : https://github.com/RLBot/gui/blob/master/frontend/src/assets/items.csv
+#   (objets récents absents de cette liste, ex. Dev Boost, R.I.P. : commande dumpitems de BakkesMod, jeu du 26/11/2026)
+# Peintures : 0 aucune, 1 Crimson, 2 Lime, 3 Black, 4 Sky Blue, 5 Cobalt, 6 Burnt Sienna, 7 Forest Green, 8 Purple,
+#   9 Pink, 10 Orange, 11 Grey, 12 Titanium White, 13 Saffron, 14 Gold, 15 Rose Gold, 16 White Gold, 17 Onyx, 18 Platinum.
+# team_color_id : palette d'équipe 7 lignes x 10 colonnes (index = ligne*10 + colonne) ; la dernière ligne (60-69) est la
+#   plus sombre. custom_color_id : palette secondaire 7 x 15 (index = ligne*15 + colonne).
+
+[blue_loadout]
+car_id = 4284              # Fennec
+decal_id = 8877            # Fennec: Nitty-Gritty Huntress
+team_color_id = 68         # indigo très sombre
+custom_color_id = 53       # cyan (panneaux du sticker)
+wheels_id = 376            # OEM, peintes en noir
+boost_id = 12968          # Dev Boost
+antenna_id = 0
+hat_id = 0
+paint_finish_id = 0
+custom_finish_id = 0
+engine_audio_id = 0
+trails_id = 3224         # Laser Wave III (traînée supersonique)
+goal_explosion_id = 11062  # R.I.P.
+
+[blue_loadout.paint]
+car_paint_id = 3           # Black
+decal_paint_id = 0
+wheels_paint_id = 3        # Black
+boost_paint_id = 0
+antenna_paint_id = 0
+hat_paint_id = 0
+trails_paint_id = 12     # Titanium White
+goal_explosion_paint_id = 11  # Grey
+
+[orange_loadout]
+car_id = 4284
+decal_id = 8877
+team_color_id = 68         # cramoisi très sombre
+custom_color_id = 53       # cyan
+wheels_id = 376
+boost_id = 12968          # Dev Boost
+antenna_id = 0
+hat_id = 0
+paint_finish_id = 0
+custom_finish_id = 0
+engine_audio_id = 0
+trails_id = 3224         # Laser Wave III (traînée supersonique)
+goal_explosion_id = 11062  # R.I.P.
+
+[orange_loadout.paint]
+car_paint_id = 3
+decal_paint_id = 0
+wheels_paint_id = 3
+boost_paint_id = 0
+antenna_paint_id = 0
+hat_paint_id = 0
+trails_paint_id = 12     # Titanium White
+goal_explosion_paint_id = 11  # Grey
