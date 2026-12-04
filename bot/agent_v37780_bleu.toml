@@ -1,0 +1,15 @@
+#:schema https://rlbot.org/schemas/agent.json
+# v37780 côté bleu pour la série miroir du 28/11/2026 (même modèle des deux côtés, loadout Fennec validé).
+[settings]
+agent_id = "ensisa/rlagent/v37780bleu"
+name = "v37780bleu"
+loadout_file = "loadout_fennec.toml"
+run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle_s13\\pool\\actor_0037780085008.pt"
+run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle_s13/pool/actor_0037780085008.pt"
+hivemind = false
+
+[details]
+description = "s10 v37780, série miroir bleu/orange. Hors ligne uniquement."
+developer = "Équipe projet RL — ENSISA"
+language = "rlgym"
+tags = ["1v1"]
