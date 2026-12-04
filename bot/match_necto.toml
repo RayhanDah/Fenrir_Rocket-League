@@ -1,5 +1,5 @@
 #:schema https://rlbot.org/schemas/match.json
-# Match RLBot v5 hors ligne : Rizq v1 contre Necto. Necto vient de VirxEC/NectoFamily, cloné dans dist/opponents (non versionné).
+# Match RLBot v5 hors ligne : Fenrir v1 contre Necto. Necto vient de VirxEC/NectoFamily, cloné dans dist/opponents (non versionné).
 # Lancement : .venv-bot\Scripts\python scripts\run_match.py --config bot/match_necto.toml
 [rlbot]
 launcher = "Epic"

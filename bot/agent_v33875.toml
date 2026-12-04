@@ -3,8 +3,8 @@
 [settings]
 agent_id = "ensisa/rlagent/v33875"
 name = "v33875"
-run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle\\pool\\actor_0033875014025.pt"
-run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle/pool/actor_0033875014025.pt"
+run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle_s12\\pool\\actor_0033875014025.pt"
+run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle_s12/pool/actor_0033875014025.pt"
 hivemind = false
 
 [details]

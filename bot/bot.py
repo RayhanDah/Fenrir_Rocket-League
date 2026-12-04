@@ -80,6 +80,9 @@ class Tracer:
                             "hd": p.has_dodged, "dto": p.dodge_timeout, "de": p.dodge_elapsed,
                             "demo": p.demolished_timeout,
                             "in": [li.throttle, li.steer, li.pitch, li.yaw, li.roll, li.jump, li.boost, li.handbrake]})
+            if self.n == 0:                    # carrosserie : hitbox et décalage, une fois par voiture
+                hb, ho = p.hitbox, p.hitbox_offset
+                players[-1]["hb"] = [hb.length, hb.width, hb.height, ho.x, ho.y, ho.z]
         cars = {str(c.team_num): [float(getattr(c, k)) for k in CAR_FLAGS] for c in state.cars.values()}
         ball = packet.balls[0].physics if len(packet.balls) else None
         self.f.write(json.dumps({"f": packet.match_info.frame_num, "phase": int(packet.match_info.match_phase),

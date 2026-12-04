@@ -1,0 +1,15 @@
+#:schema https://rlbot.org/schemas/agent.json
+# v47755 (meilleure du ladder, session 16 « sparring fort »), candidate Fenrir v1.2, loadout Fennec sombre, argmax, sans trace.
+[settings]
+agent_id = "ensisa/fenrir/v47755"
+name = "v47755"
+loadout_file = "loadout_fennec.toml"
+run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle\\pool\\actor_0047755246364.pt"
+run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle/pool/actor_0047755246364.pt"
+hivemind = false
+
+[details]
+description = "s10 v47755 (session 16), candidate Fenrir v1.2, loadout Fennec. Hors ligne uniquement."
+developer = "Équipe projet RL — ENSISA"
+language = "rlgym"
+tags = ["1v1"]
