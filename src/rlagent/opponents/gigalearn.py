@@ -1,4 +1,5 @@
-"""Bots GigaLearnCPP du botpack RLBot v5 à observation `AdvancedObs` : Kira (phrog) et Rain (Rou_Ad, RichardsWorld).
+"""Bots GigaLearnCPP du botpack RLBot v5 à observation `AdvancedObs` : Kira (phrog), Rain (Rou_Ad, RichardsWorld) et
+Chronos (KingJake : AdvancedObsPadded(3) sans vecteurs buts, miroir en x si x > 0, actions re-miroitées).
 
 Même méthode que `galactus.py` : seuls les poids `SHARED_HEAD.lt` / `POLICY.lt` des clones `dist/opponents/Kira` et
 `dist/opponents/RainStream` (ignorés par git) sont chargés ; le reste est refait depuis leur C++ :
@@ -49,8 +50,10 @@ class GigaBot:
     activation: str        # "relu" | "leaky_relu"
     tick_skip: int
     action_delay: int
-    padded: bool           # AdvancedObsPadded(3) (Rain) ou AdvancedObs (Kira)
+    padded: bool           # AdvancedObsPadded(3) (Rain, Chronos) ou AdvancedObs (Kira)
     env_var: str
+    goals: bool | None = None   # vecteurs balle -> buts (None = comme `padded` : Rain oui, Chronos non)
+    mirror: bool = False   # Chronos : miroir en x quand la voiture (repère retourné) est en x > 0, action re-miroitée
 
 
 BOTS = {
@@ -59,7 +62,41 @@ BOTS = {
     "rain": GigaBot("rain", {1: "RainStream/rlbot/checkpoint_1v1", 2: "RainStream/rlbot/checkpoint_2v2",
                              3: "RainStream/rlbot/checkpoint_3v3"}, 231, (1280,), (1024, 768, 512, 256), "relu", 6, 5,
                     True, "RLAGENT_RAIN_DIR"),
+    "chronos": GigaBot("chronos", {1: "Chronos/rlbot"}, 225, (960, 960), (960, 800, 640, 640), "relu", 8, 7,
+                       True, "RLAGENT_CHRONOS_DIR", goals=False, mirror=True),
 }
+_MX = np.array([-1.0, 1.0, 1.0])     # MirrorPhysX : pos, vel, forward, up
+_MA = np.array([1.0, -1.0, -1.0])    # angVel, right
+_MIRROR_ACT = np.array([1.0, -1.0, 1.0, -1.0, -1.0, 1.0, 1.0, 1.0])   # steer, yaw, roll
+
+
+def _mirror_player(fn):
+    """`GalactusObs._player` sur la physique miroitée en x (Chronos)."""
+    def player(car, inv, b_pos, b_vel, mx):
+        if not mx:
+            return fn(car, inv, b_pos, b_vel)
+        ph = car.physics
+        s = _INV if inv else 1.0
+
+        class _Ph:
+            position = ph.position * s * _MX
+            linear_velocity = ph.linear_velocity * s * _MX
+            angular_velocity = ph.angular_velocity * s * _MA
+            forward = ph.forward * s * _MX
+            right = ph.right * s * _MA
+            up = ph.up * s * _MX
+
+        class _Car:
+            physics = _Ph
+            boost_amount, on_ground, has_flip = car.boost_amount, car.on_ground, car.has_flip
+            is_demoed, has_jumped = car.is_demoed, car.has_jumped
+        return fn(_Car, False, b_pos, b_vel)
+    return player
+
+
+def mirror_x(car) -> bool:
+    """`DefaultAction::ShouldMirrorPlayerX` : x > 0 dans le repère du joueur (retourné pour orange)."""
+    return float(car.physics.position[0]) * (-1.0 if car.team_num == cv.ORANGE_TEAM else 1.0) > 0
 
 
 def bot_name_of(spec: str) -> str | None:
@@ -122,12 +159,17 @@ def load_model(bot: GigaBot, per_team: int):
 class AdvancedObs:
     """`AdvancedObs::BuildObs` (Kira) ou `AdvancedObsPadded::BuildObs` (Rain) sur un `GameState` RLGym 2."""
 
-    def __init__(self, pad_locations: np.ndarray, padded: bool):
+    def __init__(self, pad_locations: np.ndarray, padded: bool, goals: bool | None = None, mirror: bool = False):
         pads = np.asarray(pad_locations, dtype=np.float64)
         self.order = np.array([int(np.linalg.norm(pads[:, :2] - p[:2], axis=1).argmin()) for p in NEXTO_PADS])
         if len(set(self.order.tolist())) != len(NEXTO_PADS):
             raise ValueError("pads de l'arène sans correspondance un à un avec BOOST_LOCATIONS")
         self.padded = padded
+        self.goals = padded if goals is None else goals
+        self.mirror = mirror
+        loc = np.asarray(NEXTO_PADS, dtype=np.float64)
+        self.mirror_pad = np.array([int(np.argmin(np.abs(loc[:, 0] + p[0]) + np.abs(loc[:, 1] - p[1]))) for p in loc])
+        self.player = _mirror_player(GalactusObs._player)
 
     def build(self, me: str, state: GameState, prev_action: np.ndarray) -> np.ndarray:
         car = state.cars[me]
@@ -138,15 +180,21 @@ class AdvancedObs:
         timers = np.asarray(state.boost_pad_timers, dtype=np.float64)[self.order]
         if inv:
             timers = timers[::-1]
+        mx = self.mirror and mirror_x(car)
+        prev = np.asarray(prev_action, dtype=np.float64)
+        if mx:
+            timers = timers[self.mirror_pad]
+            b_pos, b_vel, b_ang = b_pos * _MX, b_vel * _MX, b_ang * _MA
+            prev = prev * _MIRROR_ACT
         pads = np.where(timers <= 0, 1.0, 1.0 / (1.0 + timers))
         parts = [b_pos * POS_COEF, b_vel * VEL_COEF, b_ang * ANG_VEL_COEF]
-        if self.padded:
+        if self.goals:
             own, enemy = (ORANGE_GOAL_BACK, BLUE_GOAL_BACK) if inv else (BLUE_GOAL_BACK, ORANGE_GOAL_BACK)
             parts += [(own - b_pos) * POS_COEF, (enemy - b_pos) * POS_COEF]
-        parts += [np.asarray(prev_action, dtype=np.float64), pads, GalactusObs._player(car, inv, b_pos, b_vel)]
-        mates = [GalactusObs._player(c, inv, b_pos, b_vel) for a, c in state.cars.items()
+        parts += [prev, pads, self.player(car, inv, b_pos, b_vel, mx)]
+        mates = [self.player(c, inv, b_pos, b_vel, mx) for a, c in state.cars.items()
                  if a != me and c.team_num == car.team_num]
-        opps = [GalactusObs._player(c, inv, b_pos, b_vel) for c in state.cars.values() if c.team_num != car.team_num]
+        opps = [self.player(c, inv, b_pos, b_vel, mx) for c in state.cars.values() if c.team_num != car.team_num]
         if self.padded:
             mates = (mates + [np.zeros(29)] * 2)[:2]
             opps = (opps + [np.zeros(29)] * 3)[:3]
@@ -172,7 +220,7 @@ class GigaLearnOpponent(GalactusOpponent):
         return cls(name, beta=float(beta) if beta else 1.0, seed=seed)
 
     def new_game(self, pad_locations: np.ndarray) -> None:
-        self.obs = AdvancedObs(pad_locations, self.bot.padded)
+        self.obs = AdvancedObs(pad_locations, self.bot.padded, self.bot.goals, self.bot.mirror)
         self.prev = {}
         self.kickoff_index = {}
 
@@ -193,6 +241,8 @@ class GigaLearnOpponent(GalactusOpponent):
         out = {}
         for i, agent in enumerate(agents):
             new = LOOKUP_TABLE[choose(logits[i], action_mask(state.cars[agent]), beta, self.rng)]
+            if self.bot.mirror and mirror_x(state.cars[agent]):
+                new = (new * _MIRROR_ACT).astype(new.dtype)
             old = self.prev.get(agent, np.zeros(8)).astype(np.float32)
             out[agent] = np.vstack([np.repeat(old[None], delay, axis=0), np.repeat(new[None], 8 - delay, axis=0)])
             self.prev[agent] = new.astype(np.float64)
@@ -204,6 +254,9 @@ KNOWN_GAPS = {
             "physique RocketSim",
     "rain": "adaptateur refait depuis le C++ (pas de binaire de référence) ; décide tous les 8 ticks au lieu de 6 "
             "(5 ticks d'action précédente + 3 de la nouvelle) ; retourné estimé, physique RocketSim",
+    "chronos": "adaptateur refait depuis le C++ (pas de binaire de référence) ; AdvancedObsPadded(3) de Chronos (sans "
+               "vecteurs buts, sans prédiction : 225) avec miroir en x et action re-miroitée ; retourné estimé, "
+               "physique RocketSim",
 }
 
 

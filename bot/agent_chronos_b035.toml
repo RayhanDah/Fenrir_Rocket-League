@@ -1,0 +1,15 @@
+#:schema https://rlbot.org/schemas/agent.json
+# Chronos (GigaLearnCPP, botpack) joué par notre adaptateur Python (giga_bot.py) à beta 0.35, pour le vrai jeu.
+[settings]
+agent_id = "ensisa/giga/chronos_b035"
+name = "Chronos b0.35"
+loadout_file = '..\dist\opponents\Chronos\rlbot\loadout.toml'
+run_command = '..\.venv-bot\Scripts\python.exe giga_bot.py chronos:0.35'
+run_command_linux = "../.venv-bot/bin/python giga_bot.py chronos:0.35"
+hivemind = false
+
+[details]
+description = "Chronos (botpack RLBot v5) via adaptateur Python, beta 0.35. Hors ligne uniquement."
+developer = "Équipe projet RL — ENSISA (adaptateur)"
+language = "rlgym"
+tags = ["1v1"]

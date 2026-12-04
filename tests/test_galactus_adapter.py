@@ -1,4 +1,5 @@
 """Adaptateur GalactusV2 (audits) : masques d'actions, taille et symétrie de l'observation, retard d'action."""
+import copy
 import numpy as np
 import pytest
 from test_necto_adapter import PADS, _mirrored, _random_state
@@ -136,3 +137,45 @@ def test_kira_rain_rows_and_specs():
         for r in rows.values():
             assert r.shape == (8, 8) and (r[:delay] == 0).all()
             assert any((r[-1] == row).all() for row in LOOKUP_TABLE)
+
+
+HAS_CHRONOS = (model_dir(BOTS["chronos"], 1) / "POLICY.lt").exists()
+
+
+def _mirror_x(s):
+    """Symétrie x -> -x du monde (MirrorPhysX) : pads échangés gauche/droite."""
+    m = copy.deepcopy(s)
+    for c in [*(car.physics for car in m.cars.values()), m.ball]:
+        fw, right, up = np.array(c.forward), np.array(c.right), np.array(c.up)
+        c.position = c.position * np.float32([-1, 1, 1])
+        c.linear_velocity = c.linear_velocity * np.float32([-1, 1, 1])
+        c.angular_velocity = c.angular_velocity * np.float32([1, -1, -1])
+        c.rotation_mtx = np.stack([fw * [-1, 1, 1], right * [1, -1, -1], up * [-1, 1, 1]], axis=1).astype(np.float32)
+    loc = PADS
+    swap = [int(np.argmin(np.abs(loc[:, 0] + p[0]) + np.abs(loc[:, 1] - p[1]))) for p in loc]
+    m.boost_pad_timers = np.asarray(s.boost_pad_timers)[swap].copy()
+    return m
+
+
+def test_advanced_obs_chronos_size_and_x_mirror():
+    s = _random_state(8)
+    blue = next(a for a, c in s.cars.items() if c.team_num == 0)
+    s.cars[blue].physics.position[0] = -abs(s.cars[blue].physics.position[0]) - 10     # pas de miroir
+    obs = AdvancedObs(PADS, True, goals=False, mirror=True)
+    o = obs.build(blue, s, np.array([1, 1, 0, -1, 1, 0, 0, 0.0]))
+    assert o.shape == (225,)
+    m = _mirror_x(s)
+    om = obs.build(blue, m, np.array([1, -1, 0, 1, -1, 0, 0, 0.0]))                       # miroir appliqué
+    np.testing.assert_allclose(o, om, atol=1e-4)
+
+
+@pytest.mark.skipif(not HAS_CHRONOS, reason="clone Chronos absent")
+def test_chronos_rows_mirrored_action():
+    s = _random_state(9)
+    blue = next(a for a, c in s.cars.items() if c.team_num == 0)
+    s.cars[blue].physics.position[0] = -abs(s.cars[blue].physics.position[0]) - 10
+    a, b = bot_from_spec("chronos", seed=0), bot_from_spec("chronos", seed=0)
+    a.new_game(PADS), b.new_game(PADS)
+    ra, rb = a.act([blue], s)[blue], b.act([blue], _mirror_x(s))[blue]
+    assert ra.shape == (8, 8) and (ra[:7] == 0).all()
+    np.testing.assert_allclose(rb[-1], ra[-1] * np.array([1, -1, 1, -1, -1, 1, 1, 1]))
