@@ -2,8 +2,8 @@
 
 Même méthode que `necto.py` : seul le modèle TorchScript `dist/opponents/NectoFamily/nexto/nexto-model.pt` est
 chargé ; l'observation de `nexto/nexto_obs.py` et la table d'actions de `nexto/agent.py` sont refaites en numpy à
-partir de notre état RLGym 2. Le kickoff codé en dur, le choix du preneur et le rythme des actions sont ceux de Necto
-(code identique dans `nexto/bot.py`), d'où la sous-classe. Vérification : `scripts/necto_check.py --bot nexto`.
+partir de notre état RLGym 2. Le kickoff codé en dur et le choix du preneur sont ceux de Necto (code identique dans
+`nexto/bot.py`), d'où la sous-classe ; seul le retard d'action diffère (6 ticks au lieu de 7, `ACTION_LAG`). Vérification : `scripts/necto_check.py --bot nexto`.
 
 Différences avec Necto, reprises du bot :
   - entités dans l'ordre soi, coéquipiers, adversaires, balle, 34 pads (ordre `BOOST_LOCATIONS`, hauteurs 70 / 73) ;
@@ -178,6 +178,8 @@ class NextoOpponent(NectoOpponent):
 
     name = "nexto"
     _load_model = staticmethod(lambda: load_model())
+    # nexto/bot.py : commandes mises à jour dès `ticks >= tick_skip - 1` (Necto : `>= tick_skip`) → 6 ticks de retard.
+    ACTION_LAG = 6
 
     def __init__(self, beta: float = 1.0, hardcoded_kickoffs: bool = True, stochastic_kickoffs: bool = True,
                  seed: int | None = None):
@@ -188,6 +190,7 @@ class NextoOpponent(NectoOpponent):
     def new_game(self, pad_locations: np.ndarray) -> None:
         self.obs = NextoObs(pad_locations)
         self.prev = {}
+        self.applied = {}
         self.kickoff_index = {}
         self.in_kickoff = False
 

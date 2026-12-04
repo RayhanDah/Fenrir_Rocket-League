@@ -9,8 +9,11 @@ Repris tels quels du bot, défauts compris, pour jouer le même Necto qu'en vrai
   - le minuteur de démo est une dent de scie (3 s qui décroît puis repart), sans lien avec les démos ;
   - les minuteurs de boost partent quand un pad est *disponible* et sont mis à zéro quand il est pris ;
   - `is_teammate` / `is_opponent` désignent bleu / orange, échangés ensuite pour l'orange.
-Écarts connus avec le vrai jeu : Necto décide ici sur l'état au début du step et son action part tout de suite
-(en RLBot elle est calculée 1 tick après le step et appliquée au step suivant, ~7 ticks de retard en plus) ;
+Rythme des actions repris du bot (03/12) : `bot.py` calcule l'action 1 tick après la mise à jour des commandes et ne
+l'applique qu'à la suivante, 7 ticks plus tard (Nexto : 6). Le bot a appris avec ce retard ; sans lui, Nexto simulé
+était bien plus faible que le vrai (v45065 : 67 % des buts en simulation, 39 % dans le vrai jeu ; 43 % avec le retard).
+`act` rend donc, par step, `ACTION_LAG` lignes de l'action appliquée jusque-là puis la nouvelle.
+Écarts connus avec le vrai jeu :
 `on_ground` vient des roues de RocketSim, pas de l'`air_state` du paquet (1 à 6 ticks d'écart après un saut) ;
 le kickoff codé en dur est joué par blocs de 8 ticks et s'arrête au début du step où la balle a bougé.
 Le kickoff codé en dur ne dure que 168 ticks (1,4 s : départ boosté puis flip) ; la politique finit l'approche.
@@ -152,6 +155,8 @@ class NectoOpponent:
 
     name = "necto"
     _load_model = staticmethod(lambda: load_model())
+    # bot.py : action calculée au tick 1 du bloc, appliquée quand `ticks >= tick_skip` (8) → 7 ticks de retard.
+    ACTION_LAG = 7
 
     def __init__(self, beta: float = 1.0, hardcoded_kickoffs: bool = True, seed: int | None = None):
         self.beta = float(beta)
@@ -160,6 +165,7 @@ class NectoOpponent:
         self.model = self._load_model()
         self.obs = None
         self.prev: dict[str, np.ndarray] = {}
+        self.applied: dict[str, np.ndarray] = {}     # commandes en cours (celles du vrai bot entre deux mises à jour)
         self.kickoff_index: dict[str, int] = {}
 
     @classmethod
@@ -170,6 +176,7 @@ class NectoOpponent:
     def new_game(self, pad_locations: np.ndarray) -> None:
         self.obs = NectoObs(pad_locations)
         self.prev = {}
+        self.applied = {}
         self.kickoff_index = {}
 
     def on_reset(self, state: GameState) -> None:
@@ -226,10 +233,15 @@ class NectoOpponent:
         beta = self.step_beta(state)
         for agent in agents:
             q, kv, mask = self.build_obs(agent, state)
-            rows = self._kickoff_rows(agent, state)
+            rows = self._kickoff_rows(agent, state)     # kickoff codé en dur : appliqué tick par tick, sans retard
             if rows is None:
-                rows = np.repeat(self.policy(q, kv, mask, beta)[None], TICK_SKIP, axis=0)
-            self.prev[agent] = rows[-1].astype(np.float64)
+                new = self.policy(q, kv, mask, beta)
+                lag = min(max(int(self.ACTION_LAG), 0), TICK_SKIP)
+                held = self.applied.get(agent, np.zeros_like(new))   # bot.py : commandes nulles avant la 1re décision
+                rows = np.vstack([np.repeat(np.asarray(held)[None], lag, axis=0),
+                                  np.repeat(np.asarray(new)[None], TICK_SKIP - lag, axis=0)])
+            self.prev[agent] = rows[-1].astype(np.float64)   # obs du bot : sa dernière action (self.action)
+            self.applied[agent] = rows[-1]
             out[agent] = rows
         return out
 
@@ -272,8 +284,9 @@ def pad_locations_of(env) -> np.ndarray:
 
 
 CHECK_SUMMARY = REPO_ROOT / "dist" / "opponents" / "necto_check.json"
-KNOWN_GAPS = ("écarts non mesurables sans le jeu : Necto agit ici sans le retard RLBot (~7 ticks de mieux, il est "
-              "plutôt avantagé), physique RocketSim, kickoff codé en dur par blocs de 8 ticks ;\nla comparaison "
+KNOWN_GAPS = ("écarts non mesurables sans le jeu : retard d'action du bot.py reproduit (Necto 7 ticks, Nexto 6) mais "
+              "décision prise au début du step et non 1 tick après, physique RocketSim, kickoff codé en dur par blocs "
+              "de 8 ticks ;\nla comparaison "
               "part de paquets refaits depuis RocketSim : air_state / dodge_timeout du vrai jeu et ordre des pads "
               "RLBot non vérifiés")
 
