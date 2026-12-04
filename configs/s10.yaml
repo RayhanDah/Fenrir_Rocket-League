@@ -483,6 +483,17 @@ curriculum:
     # Nexto (selfplay.sparring). Aucune récompense ne change, lr de l'affinage gardé. Repères : v45065 et v39795.
     - name: sparring_fort
       ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
+      # Session 17 : 2,7 G steps déjà faits à ce palier → on passe au Nexto fidèle dès la reprise.
+      advance: {goals_per_min: 0}
+    # Palier 34, session 17 (03/12, décision PO) : l'adaptateur Nexto appliquait chaque action tout de suite, alors que
+    # le vrai bot.py la garde 6 ticks de plus (opponents/nexto.py, ACTION_LAG). Sans ce retard, Nexto simulé était bien
+    # plus faible que le vrai : v45065 marquait 67 % des buts en simulation, 39 % dans le vrai jeu ; 43 % avec le retard.
+    # Depuis la session 10, le sparring Nexto se faisait donc contre un Nexto affaibli. On s'entraîne contre le Nexto
+    # corrigé, en argmax, sur 15 % des épisodes ; GalactusV2 et Kira retirés (taux de victoire plats en session 16).
+    # Aucune récompense ne change, lr de l'affinage gardé. Repères : v47755 (Fenrir v1.2, 51 % des buts contre le Nexto
+    # corrigé) et v45065.
+    - name: nexto_fidele
+      ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
 selfplay:
   hist_prob: 0.25
   # Sparring contre des bots externes (selfplay.sparring, algo/worker.py). Session 10 (22/11) : Nexto seul, 10 %.
@@ -508,10 +519,12 @@ selfplay:
     # Calibré le 01/12 (v45065 échantillonné, 24 matchs, part de nos buts, runs/s10_ppo_kaggle/eval_2026-12-01/) :
     # galactus 1 → 10 %, 0,5 → 16 %, 0,4 → 23 %, 0,3 → 59 % ; kira 1 → 6 %, 0,5 → 26 %, 0,4 → 35 %, 0,3 → 55 % ;
     # rain 1 → 16 %, 0,5 → 73 % ; nexto 1 → 59 %. Départ à 0,4 (falaise entre 0,3 et 0,5), montée à 25 % de victoires.
+    # Session 17 (PO, 03/12, palier 34) : Nexto corrigé (retard d'action du bot.py) seul, 15 %, argmax ; Galactus et
+    # Kira retirés (session 16 : ~14 % et ~17 % de victoires du début à la fin).
     bots:
-      galactus: {prob: 0.04, beta_start: 0.4, promote_score: 0.25}
-      kira: {prob: 0.04, beta_start: 0.4, promote_score: 0.25}
-      nexto: {prob: 0.06, beta_start: 0.5}
+      galactus: {prob: 0.0, beta_start: 0.4, promote_score: 0.25}
+      kira: {prob: 0.0, beta_start: 0.4, promote_score: 0.25}
+      nexto: {prob: 0.15, beta_start: 1.0}
       rain: {prob: 0.0, beta_start: 0.5, promote_score: 0.25}
   pool_every_steps: 5_000_000
   pool_recent: 20
@@ -533,11 +546,11 @@ selfplay:
   # contre v30160, 6-4 contre Necto dans le vrai jeu) ; repère des paliers 26-29. v37780 : meilleure du ladder de la
   # session 13 (13-12 contre v33875 dans le vrai jeu, 9-2 contre Necto) ; repère du palier 30. v39795 : meilleure de la
   # session 14 et bot 1.0, point de départ et repère des paliers 31-32. v45065 : meilleure de la session 15, repère du
-  # palier 33.
+  # palier 33. v47755 : meilleure de la session 16 et Fenrir v1.2, repère du palier 34.
   anchors: [runs/s6_spo_kaggle, pool/actor_0005315235148.pt, pool/actor_0006800183709.pt, pool/actor_0007000329112.pt,
             pool/actor_0007565061406.pt, pool/actor_0008100114172.pt, pool/actor_0008400059217.pt,
             pool/actor_0013535043833.pt, pool/actor_0013600266923.pt, pool/actor_0013720292116.pt,
             pool/actor_0018160005774.pt, checkpoints/ckpt_0023037887394.pt, pool/actor_0025785348226.pt, pool/actor_0030160068410.pt,
             pool/actor_0033875014025.pt, pool/actor_0037780085008.pt, pool/actor_0039795094002.pt,
-            pool/actor_0045065233530.pt]
+            pool/actor_0045065233530.pt, pool/actor_0047755246364.pt]
   anchor_prob: 0.5                 # 12,5 % des épisodes

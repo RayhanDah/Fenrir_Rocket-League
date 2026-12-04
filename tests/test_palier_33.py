@@ -18,11 +18,10 @@ def stage(cfg, name):
     return next(s for s in cfg["curriculum"]["stages"] if s["name"] == name)
 
 
-def test_stage_33_closes_the_curriculum(cfg):
+def test_stage_33_after_affinage(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-3:] == ["consolidation", "affinage", "sparring_fort"]
+    assert names[-4:-1] == ["consolidation", "affinage", "sparring_fort"]
     assert stage(cfg, "affinage")["advance"] == {"goals_per_min": 0}
-    assert "advance" not in stage(cfg, "sparring_fort")
 
 
 def test_no_reward_change_same_lr(cfg):
@@ -46,17 +45,8 @@ def test_resume_in_affinage_moves_to_sparring_fort(cfg):
         step += 400_000
         msgs.append(c.update(m, step))
     assert c.name == "sparring_fort" and any(x and "sparring_fort" in x for x in msgs)
-    assert c.update(m, step + 10**10) is None                  # dernier palier : on y reste
 
 
 def test_no_rollback_and_v45065_anchor(cfg):
     assert cfg["train"].get("rollback_to") is None
     assert V45065 in cfg["selfplay"]["anchors"]
-
-
-def test_sparring_galactus_kira_back(cfg):
-    sp = sparring_settings(cfg)
-    assert set(sp) == {"galactus", "kira", "nexto"}
-    assert sum(b["prob"] for b in sp.values()) == pytest.approx(0.14)
-    assert sp["nexto"]["prob"] == pytest.approx(0.06)
-    assert all(0.0 < b["beta"] <= 1.0 for b in sp.values())

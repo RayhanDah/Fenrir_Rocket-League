@@ -72,8 +72,7 @@ def test_start_states_session_13(cfg):
 
 def test_sparring_session_13(cfg):
     sp = sparring_settings(cfg)
-    assert sp["nexto"]["beta"] == 0.5                                   # beta repris du checkpoint à la reprise
-    # parts changées en session 16 (test_palier_33.py)
+    assert "nexto" in sp                                                # parts et beta : test_palier_34.py
 
 
 # --------------------------------------------------------------------------- dribble et gardien
