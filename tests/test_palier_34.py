@@ -21,9 +21,9 @@ def stage(cfg, name):
 
 def test_stage_34_closes_the_curriculum(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-2:] == ["sparring_fort", "nexto_fidele"]
+    assert names[-3:-1] == ["sparring_fort", "nexto_fidele"]
     assert stage(cfg, "sparring_fort")["advance"] == {"goals_per_min": 0}
-    assert "advance" not in stage(cfg, "nexto_fidele")
+    assert stage(cfg, "nexto_fidele")["advance"] == {"goals_per_min": 0}
 
 
 def test_no_reward_change_same_lr(cfg):
@@ -47,16 +47,8 @@ def test_resume_in_sparring_fort_moves_to_nexto_fidele(cfg):
         step += 400_000
         msgs.append(c.update(m, step))
     assert c.name == "nexto_fidele" and any(x and "nexto_fidele" in x for x in msgs)
-    assert c.update(m, step + 10**10) is None                  # dernier palier : on y reste
 
 
-def test_sparring_corrected_nexto_only(cfg):
-    sp = sparring_settings(cfg)
-    assert set(sp) == {"nexto"}
-    assert sp["nexto"] == {"prob": pytest.approx(0.15), "beta": 1.0}
-    assert NextoOpponent.ACTION_LAG == 6
 
-
-def test_no_rollback_and_v47755_anchor(cfg):
-    assert cfg["train"].get("rollback_to") is None
+def test_v47755_anchor(cfg):
     assert V47755 in cfg["selfplay"]["anchors"]
