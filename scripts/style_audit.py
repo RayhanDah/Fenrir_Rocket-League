@@ -146,6 +146,10 @@ def play_game(spec_a: str, spec_b: str, a_team: int, det_a: bool, det_b: bool = 
             team = a_team if side == "A" else 1 - a_team
             agents = [ag for ag in obs if env.state.cars[ag].team_num == team]
             if isinstance(pol[side], NectoOpponent):
+                mid = getattr(pol[side], "mid_tick", None)
+                if mid:               # Ripple : décide aussi au tick 4 du step (état gardé par le moteur)
+                    env.transition_engine.snapshot_tick = mid
+                    pol[side].mid_state = env.transition_engine.snapshot
                 actions.update(pol[side].act(agents, env.state))
                 continue
             x = torch.as_tensor(np.stack([obs[ag] for ag in agents]), dtype=torch.float32)
@@ -316,6 +320,9 @@ def play_game(spec_a: str, spec_b: str, a_team: int, det_a: bool, det_b: bool = 
                 st[last_touch[0]]["aerial_goals"] += 1
         if scored or any(trunc.values()):
             episodes.append((ep_start, side_of[state.scoring_team] if scored else "-", ep_steps))
+            for p in necto:
+                if hasattr(p, "on_episode_end"):
+                    p.on_episode_end(state)
             obs = env.reset()
             for p in necto:
                 p.on_reset(env.state)

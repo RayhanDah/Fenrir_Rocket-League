@@ -224,12 +224,17 @@ def fidelity_report() -> dict:
 def is_bot_spec(spec: str) -> bool:
     from rlagent.opponents.galactus import is_galactus_spec
     from rlagent.opponents.gigalearn import is_gigalearn_spec
-    return is_necto_spec(spec) or is_nexto_spec(spec) or is_galactus_spec(spec) or is_gigalearn_spec(spec)
+    from rlagent.opponents.ripple import is_ripple_spec
+    return (is_necto_spec(spec) or is_nexto_spec(spec) or is_galactus_spec(spec) or is_gigalearn_spec(spec)
+            or is_ripple_spec(spec))
 
 
 def bot_from_spec(spec: str, seed: int | None = None) -> NectoOpponent:
     from rlagent.opponents.galactus import GalactusOpponent, is_galactus_spec
     from rlagent.opponents.gigalearn import GigaLearnOpponent, is_gigalearn_spec
+    from rlagent.opponents.ripple import RippleOpponent, is_ripple_spec
+    if is_ripple_spec(spec):
+        return RippleOpponent.from_spec(spec, seed=seed)
     if is_galactus_spec(spec):
         return GalactusOpponent.from_spec(spec, seed=seed)
     if is_gigalearn_spec(spec):
@@ -241,6 +246,9 @@ def bot_fidelity(spec: str) -> dict:
     from rlagent.opponents.galactus import fidelity_report as galactus_report, is_galactus_spec
     from rlagent.opponents.necto import fidelity_report as necto_report
     from rlagent.opponents.gigalearn import fidelity_report as giga_report, is_gigalearn_spec
+    from rlagent.opponents.ripple import fidelity_report as ripple_report, is_ripple_spec
+    if is_ripple_spec(spec):
+        return ripple_report(spec)
     if is_galactus_spec(spec):
         return galactus_report()
     if is_gigalearn_spec(spec):

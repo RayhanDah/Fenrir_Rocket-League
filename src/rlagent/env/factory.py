@@ -63,10 +63,32 @@ def init_rocketsim(cfg: Dict[str, Any]) -> Path:
     return meshes_dir
 
 
+def mid_tick_engine(rlbot_delay: bool = True):
+    """`RocketSimEngine` qui peut garder l'état au tick `snapshot_tick` de chaque step (`snapshot`), pour un bot qui
+    décide plus souvent que notre pas de 8 ticks (Ripple : tous les 4). Sans `snapshot_tick`, step inchangé. Les
+    touches de balle comptées par le moteur (remises à zéro à chaque lecture d'état) sont conservées pour le step."""
+    from rlgym.rocket_league.sim import RocketSimEngine
+
+    class MidTickEngine(RocketSimEngine):
+        snapshot_tick: Optional[int] = None
+        snapshot = None
+
+        def step(self, actions, shared_info):
+            k = self.snapshot_tick
+            n = next(iter(actions.values())).shape[0] if actions else 0
+            if not k or not 0 < k < n:
+                return super().step(actions, shared_info)
+            self.snapshot = super().step({a: v[:k] for a, v in actions.items()}, shared_info)
+            for agent, car in self._cars.items():      # la lecture d'état a remis les touches à zéro : on les rend
+                self._touches[car.id] += self.snapshot.cars[agent].ball_touches
+            return super().step({a: v[k:] for a, v in actions.items()}, shared_info)
+
+    return MidTickEngine(rlbot_delay=rlbot_delay)
+
+
 def build_env(cfg: Dict[str, Any], seed: Optional[int] = None, state_mutator=None) -> RLGym:
     """state_mutator : remplace le tirage format + état de départ (scénarios d'évaluation)."""
     init_rocketsim(cfg)
-    from rlgym.rocket_league.sim import RocketSimEngine
 
     e = cfg["env"]
     start = None if state_mutator is not None else StartStateMutator(
@@ -81,7 +103,7 @@ def build_env(cfg: Dict[str, Any], seed: Optional[int] = None, state_mutator=Non
             NoTouchTimeoutCondition(timeout_seconds=e["no_touch_timeout_s"]),
             TimeoutCondition(timeout_seconds=e["episode_timeout_s"]),
         ),
-        transition_engine=RocketSimEngine(rlbot_delay=e.get("rlbot_delay", True)),
+        transition_engine=mid_tick_engine(rlbot_delay=e.get("rlbot_delay", True)),
     )
     env.start_mutator = start   # le worker lui renvoie la réussite des exercices (dosage automatique)
     return env

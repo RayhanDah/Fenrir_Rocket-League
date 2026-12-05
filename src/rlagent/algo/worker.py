@@ -43,7 +43,7 @@ class EpisodeStart:
 
 
 # Bots de sparring (selfplay.sparring) : l'ordre fixe le code d'action, identique dans tous les processus.
-SPARRING_BOTS = ("nexto", "galactus", "kira", "rain", "necto")
+SPARRING_BOTS = ("nexto", "galactus", "kira", "rain", "necto", "ripple")
 
 
 # Action « jouée par un bot de sparring » envoyée par le collecteur : −(1 + 1000 · indice du bot + round(100 · beta)),
@@ -198,6 +198,11 @@ class EnvRunner:
             bot.new_game(self._pads())
             bot.on_reset(self.env.state)
         bot.beta = float(beta)
+        mid = getattr(bot, "mid_tick", None)
+        if mid:                       # bot qui décide en cours de step (Ripple) : état du tick `mid` du step précédent
+            engine = self.env.transition_engine
+            engine.snapshot_tick = mid
+            bot.mid_state = engine.snapshot
         return bot.act(agents, self.env.state)
 
     def step(self, actions: np.ndarray) -> StepResult:
@@ -215,6 +220,9 @@ class EnvRunner:
         terminated = any(term_dict.values())
         done = terminated or any(trunc_dict.values())
         if done:
+            for bot in self.bots.values():
+                if hasattr(bot, "on_episode_end"):
+                    bot.on_episode_end(env.state)
             final_obs = np.stack([obs_dict[a] for a in current.agents]).astype(np.float32)
             summary = self.tracker.finish(env.state, terminated)
             steps = max(1, self.tracker.steps)

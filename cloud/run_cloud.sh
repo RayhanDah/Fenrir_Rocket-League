@@ -88,6 +88,7 @@ else
 fi
 if [ -n "${BOTS_ROOT:-}" ]; then
   export RLAGENT_GALACTUS_DIR="$BOTS_ROOT/GalactusV2/rlbot" RLAGENT_KIRA_DIR="$BOTS_ROOT" RLAGENT_RAIN_DIR="$BOTS_ROOT"
+  [ -f "$BOTS_ROOT/Ripple/src/obs.py" ] && export RLAGENT_RIPPLE_DIR="$BOTS_ROOT/Ripple"
   echo "[cloud] bots de sparring : $BOTS_ROOT ($(find "$BOTS_ROOT" -name '*.lt' | wc -l) fichiers .lt)"
 fi
 

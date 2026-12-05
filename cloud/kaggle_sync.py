@@ -44,6 +44,9 @@ RESUME_DATASET = "rl-agent-resume"                 # run à reprendre venu d'ail
 OPP_DATASET = "rl-agent-opponents"                 # modèle de Nexto (sparring et imitation, session 10)
 NEXTO_MODEL = ROOT / "dist" / "opponents" / "NectoFamily" / "nexto" / "nexto-model.pt"
 # bots de sparring GigaLearn (poids .lt), rangés comme dans dist/opponents
+# Ripple (ONNX + code d'observation du clone, importé à l'exécution ; licence CC BY-NC-SA : dataset privé seulement)
+RIPPLE_FILES = ["Ripple/bots/v1.1/ripple-v1.1.onnx", "Ripple/bots/v1.1/ripple-v1.1-bcm.onnx", "Ripple/src/obs.py",
+                "Ripple/src/act.py", "Ripple/LICENSE"]
 BOT_WEIGHTS = ["GalactusV2/rlbot", "Kira/rlbot", "RainStream/rlbot/checkpoint_1v1", "RainStream/rlbot/checkpoint_2v2",
                "RainStream/rlbot/checkpoint_3v3"]
 # machine_shape de Kaggle (kernel-metadata.json) : « GPU T4 x2 » et « TPU v5e-8 »
@@ -215,6 +218,8 @@ def opponent_files() -> tuple:
     opp_dir = NEXTO_MODEL.parents[2]
     lts = sorted(f for d in BOT_WEIGHTS for f in (opp_dir / d).glob("*.lt"))
     missing = [d for d in BOT_WEIGHTS if not any((opp_dir / d).glob("*.lt"))]
+    missing += [f for f in RIPPLE_FILES if not (opp_dir / f).is_file()]
+    lts += [opp_dir / f for f in RIPPLE_FILES]
     if missing:
         sys.exit(f"poids absents dans {opp_dir} : {', '.join(missing)} (cloner les bots du botpack)")
     WORK.mkdir(parents=True, exist_ok=True)

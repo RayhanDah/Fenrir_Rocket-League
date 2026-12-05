@@ -3,5 +3,6 @@
 numpy>=1.24,<3
 pyyaml>=6
 rlgym[rl-sim]==2.0.1        # API RLGym v2 + sous-module Rocket League + RocketSim (rocketsim>=2,<3)
+onnxruntime>=1.20           # adversaire Ripple (modèles ONNX)
 wandb>=0.16                 # optionnel : suivi en ligne (le code marche sans)
 pytest>=7
