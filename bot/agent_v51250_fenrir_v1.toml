@@ -1,0 +1,15 @@
+#:schema https://rlbot.org/schemas/agent.json
+# v51250 (fin de la session 17 « nexto fidèle », meilleure du ladder) = Fenrir v1.3, loadout Fennec sombre, argmax, sans trace.
+[settings]
+agent_id = "ensisa/fenrir_v1/v51250"
+name = "Fenrir v1.3"
+loadout_file = "loadout_fennec.toml"
+run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle\\pool\\actor_0051250304969.pt"
+run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle/pool/actor_0051250304969.pt"
+hivemind = false
+
+[details]
+description = "s10 v51250 (session 17) = Fenrir v1.3, loadout Fennec. Hors ligne uniquement."
+developer = "Équipe projet RL — ENSISA"
+language = "rlgym"
+tags = ["1v1"]
