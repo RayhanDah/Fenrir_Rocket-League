@@ -4,8 +4,8 @@
 agent_id = "ensisa/fenrir/v47755"
 name = "v47755"
 loadout_file = "loadout_fennec.toml"
-run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle\\pool\\actor_0047755246364.pt"
-run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle/pool/actor_0047755246364.pt"
+run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle_s16\\pool\\actor_0047755246364.pt"
+run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle_s16/pool/actor_0047755246364.pt"
 hivemind = false
 
 [details]
