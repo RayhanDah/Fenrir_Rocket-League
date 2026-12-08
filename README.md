@@ -90,17 +90,6 @@ Envie de plus de détails (parcours d'apprentissage, résultats complets, ce qui
 
 ---
 
-## ⚖️ Fair-play
-
-Fenrir joue **uniquement hors ligne**, via RLBot. Il n'est **jamais** utilisé en ligne ni en partie
-classée : un bot n'a rien à faire face à de vrais joueurs qui ne l'ont pas choisi. 🤝
-
-## 🙏 Merci
-
-- [RLGym](https://rlgym.org) et [RocketSim](https://github.com/ZealanL/RocketSim) pour l'environnement et la simulation
-- [RLBot](https://rlbot.org) pour l'accès au vrai jeu
-- les auteurs de **Necto** et **Nexto**, adversaires (et modèles) tout au long du projet
-
 <div align="center">
 
 <br/>
