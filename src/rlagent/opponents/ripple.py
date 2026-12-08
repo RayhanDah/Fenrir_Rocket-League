@@ -51,22 +51,30 @@ def is_ripple_spec(spec: str) -> bool:
     return spec == "ripple" or spec.startswith("ripple:") or spec.startswith("ripple@")
 
 
-def _link_meshes() -> None:
-    """obs.py exige `src/collision_meshes` dans le clone : lien vers NOTRE dump (jamais de meshes tiers)."""
-    target = RIPPLE_DIR / "src" / "collision_meshes"
-    if (target / "soccar" / "mesh_0.cmf").is_file():
-        return
+def _clone_src() -> Path:
+    """Dossier d'où charger obs.py / act.py. obs.py exige `collision_meshes/` à côté de lui : lien vers NOTRE dump
+    (jamais de meshes tiers). Si le clone l'a déjà (poste du PO : jonction faite à la main), on le prend tel quel.
+    Sinon (Kaggle : dataset en lecture seule, 200+ workers en parallèle), copie des deux fichiers dans un dossier
+    temporaire propre au processus, avec le lien dedans ; rien n'est écrit dans le clone."""
+    src = RIPPLE_DIR / "src"
+    if (src / "collision_meshes" / "soccar" / "mesh_0.cmf").is_file():
+        return src
+    import shutil
+    import tempfile
     from ..env.factory import REPO_ROOT as ROOT
     ours = Path(os.environ.get("RS_COLLISION_MESHES") or ROOT / "collision_meshes").resolve()
     if not (ours / "soccar").is_dir():
         raise FileNotFoundError(f"collision meshes du PO absents : {ours}")
-    if target.exists() or target.is_symlink():
-        raise FileExistsError(f"{target} existe sans soccar/mesh_0.cmf : à vérifier à la main")
+    work = Path(tempfile.mkdtemp(prefix=f"ripple_src_{os.getpid()}_"))
+    for name in ("obs.py", "act.py"):
+        shutil.copyfile(src / name, work / name)
+    target = work / "collision_meshes"
     if os.name == "nt":
         import _winapi
         _winapi.CreateJunction(str(ours), str(target))
     else:
         target.symlink_to(ours, target_is_directory=True)
+    return work
 
 
 _MODULES = None
@@ -76,10 +84,10 @@ def clone_modules():
     """(obs, act) du clone. rlgym_compat n'y sert qu'aux annotations et à ORANGE_TEAM : remplacé s'il manque."""
     global _MODULES
     if _MODULES is None:
-        src = RIPPLE_DIR / "src"
-        if not (src / "obs.py").exists():
-            raise FileNotFoundError(f"Ripple absent : {src} (cloner Rolv-Arild/Ripple-RLBot dans dist/opponents/Ripple)")
-        _link_meshes()
+        if not (RIPPLE_DIR / "src" / "obs.py").exists():
+            raise FileNotFoundError(f"Ripple absent : {RIPPLE_DIR / 'src'} (cloner Rolv-Arild/Ripple-RLBot dans "
+                                    "dist/opponents/Ripple)")
+        src = _clone_src()
         try:
             import rlgym_compat  # noqa: F401
         except ImportError:

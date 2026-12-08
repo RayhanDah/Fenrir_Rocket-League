@@ -38,10 +38,14 @@ def test_mid_tick_engine_does_not_change_the_step():
         env = _env(3)
         env.reset()
         eng = env.transition_engine
-        car = next(iter(eng._cars.values())).get_state()          # balle posée devant une voiture : elle la touche
-        f = np.asarray(car.rot_mat.forward.as_tuple())
-        ball = rs.BallState()
-        ball.pos = rs.Vec(*(np.asarray(car.pos.as_tuple()) + 300 * f)[:2], 93.0)
+        for i, rcar in enumerate(eng._cars.values()):            # départ fixe (kickoffs tirés sans graine)
+            cs = rcar.get_state()
+            cs.pos = rs.Vec(-1500.0 + 3000.0 * i, -2000.0, 17.0)
+            cs.vel = cs.ang_vel = rs.Vec(0.0, 0.0, 0.0)
+            cs.rot_mat = rs.RotMat(rs.Vec(0, 1, 0), rs.Vec(-1, 0, 0), rs.Vec(0, 0, 1))     # face à +y
+            rcar.set_state(cs)
+        ball = rs.BallState()                                     # balle devant la 1re voiture : elle la touche
+        ball.pos = rs.Vec(-1500.0, -1700.0, 93.0)
         eng._arena.ball.set_state(ball)
         eng.snapshot_tick = k
         touches = 0
@@ -133,3 +137,27 @@ def test_ripple_decides_every_4_ticks_and_peeks_its_next_command():
         assert np.all(np.asarray(applied[:6]) == 0)  # kickoff : file à zéro, 6 décisions de « réaction »
     else:
         np.testing.assert_allclose(applied[0], bot.trace[0]["applied"][0])
+
+
+@pytest.mark.skipif(not HAS_RIPPLE, reason="clone Ripple absent")
+def test_clone_without_meshes_link_is_never_written(tmp_path, monkeypatch):
+    """Kaggle (06/12) : clone en lecture seule, sans `collision_meshes/` → copie privée au processus, clone intact."""
+    import os
+    import shutil
+
+    from rlagent.opponents import ripple
+    clone = tmp_path / "Ripple" / "src"
+    clone.mkdir(parents=True)
+    for name in ("obs.py", "act.py"):
+        shutil.copyfile(RIPPLE_DIR / "src" / name, clone / name)
+    monkeypatch.setattr(ripple, "RIPPLE_DIR", tmp_path / "Ripple")
+    work = ripple._clone_src()
+    try:
+        assert sorted(p.name for p in clone.iterdir()) == ["act.py", "obs.py"]
+        assert work != clone and (work / "collision_meshes" / "soccar" / "mesh_0.cmf").is_file()
+        assert (work / "obs.py").read_bytes() == (clone / "obs.py").read_bytes()
+    finally:                      # le lien d'abord (jamais rmtree à travers : ce sont nos meshes)
+        link = work / "collision_meshes"
+        os.rmdir(link) if os.name == "nt" else link.unlink()
+        shutil.rmtree(work)
+    assert (ripple.REPO_ROOT / "collision_meshes" / "soccar").is_dir()
