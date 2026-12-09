@@ -4,7 +4,7 @@
 
 <br/>
 
-![Version](https://img.shields.io/badge/version-Fenrir%20v1.3-ff7a1a)
+![Version](https://img.shields.io/badge/version-Fenrir%20v1.4-ff7a1a)
 ![PPO](https://img.shields.io/badge/algorithme-PPO-1f8fff)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab)
 ![PyTorch](https://img.shields.io/badge/PyTorch-ee4c2c)

@@ -1,6 +1,6 @@
 <div align="center">
 
-# Fenrir v1.3
+# Fenrir v1.4
 
 **Une intelligence artificielle qui a appris à jouer à Rocket League toute seule.**
 
@@ -97,10 +97,10 @@ compétence suivante en conséquence.
 
 ## Résultats
 
-Version actuelle : **Fenrir v1.3 = v51250** (la 51 250ᵉ version du bot), état au 06/12/2026. Elle remplace
-Fenrir v1.2 (v47755) : en simulation, elle la bat 18 fois sur 24 (149 buts à 53) et marque 58,5 % des buts contre
-Nexto, avec le décalage de réaction du vrai Nexto reproduit (Fenrir v1.2 : 51 %). Fenrir v1.2 avait elle-même battu
-Fenrir v1.1 (v45065) 2 fois sur 2 dans le vrai jeu (5-1, 4-3).
+Version actuelle : **Fenrir v1.4 = v53610** (la 53 610ᵉ version du bot), état au 09/12/2026. Entraînée en plus
+contre Ripple, elle remplace Fenrir v1.3 (v51250). En simulation, elle marque 60 % des buts contre Ripple (Fenrir v1.3 : 35 %)
+et 68 % contre Nexto (Fenrir v1.3 : 58,5 %). Dans le vrai jeu, le 09/12/2026, elle bat Ripple à l'aller et au retour
+(13-8, 14-13), bat Nexto 11-5 et perd 1-10 contre Rain, un cran au-dessus.
 
 ### Dans le vrai jeu
 
@@ -147,7 +147,7 @@ apprentissage.
 **Mesurer honnêtement.** Une nouvelle version n'est retenue que si elle bat les précédentes en
 simulation, puis dans le vrai jeu. La dernière version entraînée (v41400) a ainsi été écartée : elle perd
 5-0 contre v39795. À l'inverse, v45065 n'est devenue Fenrir v1.1 qu'après l'avoir battue 6-0 dans le vrai jeu, puis v47755
-Fenrir v1.2 après avoir battu v45065 (2-0), et v51250 Fenrir v1.3 après avoir dominé v47755 en simulation.
+Fenrir v1.2 après avoir battu v45065 (2-0), v51250 Fenrir v1.3 après avoir dominé v47755 en simulation, et v53610 Fenrir v1.4 après avoir battu Ripple 2-0 dans le vrai jeu.
 
 ---
 

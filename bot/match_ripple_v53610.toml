@@ -1,0 +1,26 @@
+#:schema https://rlbot.org/schemas/match.json
+# Match RLBot v5 hors ligne : Ripple v1.1 (bleu) contre v53610 (orange). Aller-retour du 09/12/2026.
+[rlbot]
+launcher = "Epic"
+auto_start_agents = true
+wait_for_agents = true
+
+[match]
+game_mode = "Soccar"
+game_map_upk = "Stadium_P"
+skip_replays = true
+enable_rendering = false
+enable_state_setting = false
+
+[mutators]
+match_length = "FiveMinutes"
+
+[[cars]]
+type = "rlbot"
+team = 0
+config_file = "../dist/opponents/Ripple/bots/v1.1/ripple_venv.toml"
+
+[[cars]]
+type = "rlbot"
+team = 1
+config_file = "agent_v53610.toml"

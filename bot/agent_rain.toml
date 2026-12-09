@@ -1,0 +1,15 @@
+#:schema https://rlbot.org/schemas/agent.json
+# Rain (GigaLearnCPP, botpack) joué par notre adaptateur Python (giga_bot.py) en argmax (pleine force), pour le vrai jeu.
+[settings]
+agent_id = "ensisa/giga/rain"
+name = "Rain"
+loadout_file = '..\dist\opponents\RainStream\rlbot\loadout.toml'
+run_command = '..\.venv-bot\Scripts\python.exe giga_bot.py rain'
+run_command_linux = "../.venv-bot/bin/python giga_bot.py rain"
+hivemind = false
+
+[details]
+description = "Rain (botpack RLBot v5) via adaptateur Python, argmax. Hors ligne uniquement."
+developer = "Équipe projet RL — ENSISA (adaptateur)"
+language = "rlgym"
+tags = ["1v1"]
