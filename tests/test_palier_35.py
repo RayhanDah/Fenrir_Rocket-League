@@ -18,10 +18,10 @@ def stage(cfg, name):
     return next(s for s in cfg["curriculum"]["stages"] if s["name"] == name)
 
 
-def test_stage_35_closes_the_curriculum(cfg):
+def test_stage_35_position(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-2:] == ["nexto_fidele", "ripple"]
-    assert "advance" not in stage(cfg, "ripple")
+    assert names[-3:-1] == ["nexto_fidele", "ripple"]
+    assert stage(cfg, "ripple")["advance"] == {"goals_per_min": 0}   # session 19 : passage à rain
 
 
 def test_no_reward_change_same_lr(cfg):
@@ -45,13 +45,10 @@ def test_resume_in_nexto_fidele_moves_to_ripple(cfg):
         step += 400_000
         msgs.append(c.update(m, step))
     assert c.name == "ripple" and any(x and "ripple" in x for x in msgs)
-    assert c.update(m, step + 10**10) is None                  # dernier palier : on y reste
 
 
-def test_sparring_ripple_and_nexto(cfg):
-    sp = sparring_settings(cfg)
-    assert sp == {"nexto": {"prob": pytest.approx(0.10), "beta": 1.0},
-                  "ripple": {"prob": pytest.approx(0.15), "beta": 1.0}}
+def test_sparring_ripple_kept_at_full_strength(cfg):
+    assert sparring_settings(cfg)["ripple"]["beta"] == 1.0     # parts des épisodes : test_palier_36
     assert bot_of_code(bot_action_code("ripple", 1.0)) == ("ripple", 1.0)
 
 

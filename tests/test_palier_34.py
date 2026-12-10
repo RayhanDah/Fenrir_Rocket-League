@@ -21,7 +21,7 @@ def stage(cfg, name):
 
 def test_stage_34_closes_the_curriculum(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-3:-1] == ["sparring_fort", "nexto_fidele"]
+    assert names[-4:-2] == ["sparring_fort", "nexto_fidele"]
     assert stage(cfg, "sparring_fort")["advance"] == {"goals_per_min": 0}
     assert stage(cfg, "nexto_fidele")["advance"] == {"goals_per_min": 0}
 

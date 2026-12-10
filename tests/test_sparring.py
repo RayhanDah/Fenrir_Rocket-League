@@ -27,7 +27,7 @@ def test_profile_spars_without_imitation(cfg):
     sp = sparring_settings(cfg)
     assert "nexto" in sp                                              # session 16 (01/12) : + Galactus et Kira
     assert all(0.0 < b["prob"] and 0.0 < b["beta"] <= 1.0 for b in sp.values())
-    assert 0.05 <= sum(b["prob"] for b in sp.values()) <= 0.25        # le self-play reste l'essentiel
+    assert 0.05 <= sum(b["prob"] for b in sp.values()) <= 0.30        # le self-play reste l'essentiel (session 19, PO : 28 %)
     assert not cfg["train"]["kickstart"]["enabled"]
     assert "nexto" not in cfg["selfplay"] or not cfg["selfplay"]["nexto"]
     assert sparring_settings({**cfg, "env": {**cfg["env"], "engine": "fake"}}) == {}

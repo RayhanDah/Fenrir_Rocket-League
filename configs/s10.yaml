@@ -504,6 +504,15 @@ curriculum:
     # change, lr de l'affinage gardé. Repères : v51250 et v47755.
     - name: ripple
       ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
+      # Session 19 : 2,46 G steps déjà faits à ce palier → on passe à Rain dès la reprise.
+      advance: {goals_per_min: 0}
+    # Palier 36, session 19 (10/12, décision PO) : Ripple est battu en simulation (v53610 : 60 % des buts) et dans le vrai
+    # jeu (13-8, 14-13). Bot suivant du classement du PO dont les poids sont publics : Rain (pas LeBot), qui bat v53610
+    # 10-1 dans le vrai jeu avec le même adaptateur (décision tous les 8 ticks au lieu de 6). Rain 15 % des épisodes, départ
+    # à beta 0,9 puis pleine force ; Ripple 8 % et Nexto 5 % pour garder l'acquis. Aucune récompense ne change, lr de
+    # l'affinage gardé. Repères : v53610 et v51250.
+    - name: rain
+      ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
 selfplay:
   hist_prob: 0.25
   # Sparring contre des bots externes (selfplay.sparring, algo/worker.py). Session 10 (22/11) : Nexto seul, 10 %.
@@ -534,12 +543,15 @@ selfplay:
     # Session 18 (PO, 06/12, palier 35) : Ripple 15 % en beta 1 (son bandit de modes, comme dans le vrai jeu), Nexto
     # corrigé 15 → 10 %. Calibré le 05/12 (v51250, part de nos buts, eval_2026-12-05/) : ripple 1 → 35 %, argmax 35 %,
     # 0,5 → 35 %, 0,3 → 43 %.
+    # Session 19 (PO, 10/12, palier 36) : Rain 15 % dès beta 0,9, Ripple 15 → 8 %, Nexto 10 → 5 % (28 % de sparring en
+    # tout). Calibré le 09/12 (v53610 échantillonné, 48 matchs, part de nos buts, eval_2026-12-09/) : rain 1 → 21 %,
+    # 0,9 → 30 %, 0,8 → 39 %, 0,7 → 53 %, 0,5 → 76 %. Montée à 35 % : à 25 %, Rain passerait à 1 dès le départ.
     bots:
       galactus: {prob: 0.0, beta_start: 0.4, promote_score: 0.25}
       kira: {prob: 0.0, beta_start: 0.4, promote_score: 0.25}
-      nexto: {prob: 0.10, beta_start: 1.0}
-      rain: {prob: 0.0, beta_start: 0.5, promote_score: 0.25}
-      ripple: {prob: 0.15, beta_start: 1.0}
+      nexto: {prob: 0.05, beta_start: 1.0}
+      rain: {prob: 0.15, beta_start: 0.9, promote_score: 0.35}
+      ripple: {prob: 0.08, beta_start: 1.0}
   pool_every_steps: 5_000_000
   pool_recent: 20
   pfsp: true                       # (1 − p)² : les ancres déjà battues ne coûtent presque plus de parties
@@ -561,12 +573,12 @@ selfplay:
   # session 13 (13-12 contre v33875 dans le vrai jeu, 9-2 contre Necto) ; repère du palier 30. v39795 : meilleure de la
   # session 14 et bot 1.0, point de départ et repère des paliers 31-32. v45065 : meilleure de la session 15, repère du
   # palier 33. v47755 : meilleure de la session 16 et Fenrir v1.2, repère du palier 34. v51250 : fin de la session 17,
-  # point de départ et repère du palier 35.
+  # point de départ et repère du palier 35. v53610 : meilleure de la session 18 et Fenrir v1.4, repère du palier 36.
   anchors: [runs/s6_spo_kaggle, pool/actor_0005315235148.pt, pool/actor_0006800183709.pt, pool/actor_0007000329112.pt,
             pool/actor_0007565061406.pt, pool/actor_0008100114172.pt, pool/actor_0008400059217.pt,
             pool/actor_0013535043833.pt, pool/actor_0013600266923.pt, pool/actor_0013720292116.pt,
             pool/actor_0018160005774.pt, checkpoints/ckpt_0023037887394.pt, pool/actor_0025785348226.pt, pool/actor_0030160068410.pt,
             pool/actor_0033875014025.pt, pool/actor_0037780085008.pt, pool/actor_0039795094002.pt,
             pool/actor_0045065233530.pt, pool/actor_0047755246364.pt,
-            pool/actor_0051250304969.pt]
+            pool/actor_0051250304969.pt, pool/actor_0053610012124.pt]
   anchor_prob: 0.5                 # 12,5 % des épisodes
