@@ -1,0 +1,15 @@
+#:schema https://rlbot.org/schemas/agent.json
+# v55975 (fin de la session 19 « rain ») = Fenrir v1.5, loadout Fennec sombre, argmax, sans trace.
+[settings]
+agent_id = "ensisa/fenrir_v1/v55975"
+name = "Fenrir v1.5"
+loadout_file = "loadout_fennec.toml"
+run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle\\pool\\actor_0055975248099.pt"
+run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle/pool/actor_0055975248099.pt"
+hivemind = false
+
+[details]
+description = "s10 v55975 (session 19) = Fenrir v1.5, loadout Fennec. Hors ligne uniquement."
+developer = "Équipe projet RL — ENSISA"
+language = "rlgym"
+tags = ["1v1"]

@@ -1,0 +1,26 @@
+#:schema https://rlbot.org/schemas/match.json
+# Match RLBot v5 hors ligne : v55975 (bleu) contre Fenrir v1.4 = v53610 (orange). 11/12/2026.
+[rlbot]
+launcher = "Epic"
+auto_start_agents = true
+wait_for_agents = true
+
+[match]
+game_mode = "Soccar"
+game_map_upk = "Stadium_P"
+skip_replays = true
+enable_rendering = false
+enable_state_setting = false
+
+[mutators]
+match_length = "FiveMinutes"
+
+[[cars]]
+type = "rlbot"
+team = 0
+config_file = "agent_v55975.toml"
+
+[[cars]]
+type = "rlbot"
+team = 1
+config_file = "agent_v53610_fenrir_v1.toml"
