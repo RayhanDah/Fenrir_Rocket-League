@@ -21,8 +21,8 @@ def stage(cfg, name):
 
 def test_stage_36_closes_the_curriculum(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-2:] == ["ripple", "rain"]
-    assert "advance" not in stage(cfg, "rain")
+    assert names[-3:-1] == ["ripple", "rain"]
+    assert stage(cfg, "rain")["advance"] == {"goals_per_min": 0}   # session 20 : passage à consolidation_bots
 
 
 def test_no_reward_change_same_lr(cfg):
@@ -50,9 +50,8 @@ def test_resume_in_ripple_moves_to_rain(cfg):
 
 
 def test_sparring_rain_ripple_nexto(cfg):
-    assert sparring_settings(cfg) == {"nexto": {"prob": pytest.approx(0.05), "beta": 1.0},
-                                      "rain": {"prob": pytest.approx(0.15), "beta": 0.9},
-                                      "ripple": {"prob": pytest.approx(0.08), "beta": 1.0}}
+    # Parts revues au palier 37 (test_palier_37) ; Rain reste un bot de sparring codable à beta 0,9.
+    assert set(sparring_settings(cfg)) == {"nexto", "rain", "ripple"}
     assert bot_of_code(bot_action_code("rain", 0.9)) == ("rain", pytest.approx(0.9))
 
 

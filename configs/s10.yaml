@@ -513,6 +513,14 @@ curriculum:
     # l'affinage gardé. Repères : v53610 et v51250.
     - name: rain
       ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
+      # Session 20 : 2,26 G steps déjà faits à ce palier → on passe à la consolidation des bots dès la reprise.
+      advance: {goals_per_min: 0}
+    # Palier 37, session 20 (12/12, décision PO, option 1) : chaque session ciblée a fait progresser contre son bot et
+    # reculer ailleurs (s19 : Rain 27 → 41 % des buts, Nexto 68 → 65 % ; Nexto réduit de 10 à 5 %). On ne rajoute pas
+    # de bot : Rain, Ripple et Nexto corrigé à parts presque égales (10 / 9 / 9 %, 28 % de sparring comme en s19), en
+    # argmax. Aucune récompense ne change, lr de l'affinage gardé. Repères : v55975 (Fenrir v1.5) et v53610 (v1.4).
+    - name: consolidation_bots
+      ppo: {lr_actor: 2.5e-5, lr_critic: 5.0e-5}
 selfplay:
   hist_prob: 0.25
   # Sparring contre des bots externes (selfplay.sparring, algo/worker.py). Session 10 (22/11) : Nexto seul, 10 %.
@@ -546,12 +554,13 @@ selfplay:
     # Session 19 (PO, 10/12, palier 36) : Rain 15 % dès beta 0,9, Ripple 15 → 8 %, Nexto 10 → 5 % (28 % de sparring en
     # tout). Calibré le 09/12 (v53610 échantillonné, 48 matchs, part de nos buts, eval_2026-12-09/) : rain 1 → 21 %,
     # 0,9 → 30 %, 0,8 → 39 %, 0,7 → 53 %, 0,5 → 76 %. Montée à 35 % : à 25 %, Rain passerait à 1 dès le départ.
+    # Session 20 (PO, 12/12, palier 37) : Rain 15 → 10 % (déjà à beta 1 depuis 53,73 G), Ripple 8 → 9 %, Nexto 5 → 9 %.
     bots:
       galactus: {prob: 0.0, beta_start: 0.4, promote_score: 0.25}
       kira: {prob: 0.0, beta_start: 0.4, promote_score: 0.25}
-      nexto: {prob: 0.05, beta_start: 1.0}
-      rain: {prob: 0.15, beta_start: 0.9, promote_score: 0.35}
-      ripple: {prob: 0.08, beta_start: 1.0}
+      nexto: {prob: 0.09, beta_start: 1.0}
+      rain: {prob: 0.10, beta_start: 1.0}
+      ripple: {prob: 0.09, beta_start: 1.0}
   pool_every_steps: 5_000_000
   pool_recent: 20
   pfsp: true                       # (1 − p)² : les ancres déjà battues ne coûtent presque plus de parties
@@ -574,11 +583,13 @@ selfplay:
   # session 14 et bot 1.0, point de départ et repère des paliers 31-32. v45065 : meilleure de la session 15, repère du
   # palier 33. v47755 : meilleure de la session 16 et Fenrir v1.2, repère du palier 34. v51250 : fin de la session 17,
   # point de départ et repère du palier 35. v53610 : meilleure de la session 18 et Fenrir v1.4, repère du palier 36.
+  # v55975 : fin de la session 19 et Fenrir v1.5 (5-2 contre v1.4 dans le vrai jeu), repère du palier 37.
   anchors: [runs/s6_spo_kaggle, pool/actor_0005315235148.pt, pool/actor_0006800183709.pt, pool/actor_0007000329112.pt,
             pool/actor_0007565061406.pt, pool/actor_0008100114172.pt, pool/actor_0008400059217.pt,
             pool/actor_0013535043833.pt, pool/actor_0013600266923.pt, pool/actor_0013720292116.pt,
             pool/actor_0018160005774.pt, checkpoints/ckpt_0023037887394.pt, pool/actor_0025785348226.pt, pool/actor_0030160068410.pt,
             pool/actor_0033875014025.pt, pool/actor_0037780085008.pt, pool/actor_0039795094002.pt,
             pool/actor_0045065233530.pt, pool/actor_0047755246364.pt,
-            pool/actor_0051250304969.pt, pool/actor_0053610012124.pt]
+            pool/actor_0051250304969.pt, pool/actor_0053610012124.pt,
+            pool/actor_0055975248099.pt]
   anchor_prob: 0.5                 # 12,5 % des épisodes

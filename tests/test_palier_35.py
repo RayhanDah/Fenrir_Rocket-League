@@ -20,7 +20,7 @@ def stage(cfg, name):
 
 def test_stage_35_position(cfg):
     names = [s["name"] for s in cfg["curriculum"]["stages"]]
-    assert names[-3:-1] == ["nexto_fidele", "ripple"]
+    assert names[-4:-2] == ["nexto_fidele", "ripple"]
     assert stage(cfg, "ripple")["advance"] == {"goals_per_min": 0}   # session 19 : passage à rain
 
 
