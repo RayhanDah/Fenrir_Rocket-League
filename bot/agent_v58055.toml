@@ -1,0 +1,15 @@
+#:schema https://rlbot.org/schemas/agent.json
+# v58055 (meilleur au classement, session 20 « consolidation_bots ») = Fenrir v1.6, loadout Fennec sombre, argmax, sans trace.
+[settings]
+agent_id = "ensisa/fenrir/v58055"
+name = "v58055"
+loadout_file = "loadout_fennec.toml"
+run_command = "..\\.venv-bot\\Scripts\\python.exe bot.py ..\\runs\\s10_ppo_kaggle\\actor_0058055053595.pt"
+run_command_linux = "../.venv-bot/bin/python bot.py ../runs/s10_ppo_kaggle/actor_0058055053595.pt"
+hivemind = false
+
+[details]
+description = "s10 v58055 (session 20) = Fenrir v1.6, loadout Fennec. Hors ligne uniquement."
+developer = "Équipe projet RL — ENSISA"
+language = "rlgym"
+tags = ["1v1"]

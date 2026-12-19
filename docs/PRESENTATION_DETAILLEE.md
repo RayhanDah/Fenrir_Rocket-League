@@ -1,6 +1,6 @@
 <div align="center">
 
-# Fenrir v1.5
+# Fenrir v1.6
 
 **Une intelligence artificielle qui a appris à jouer à Rocket League toute seule.**
 
@@ -97,8 +97,9 @@ compétence suivante en conséquence.
 
 ## Résultats
 
-Version actuelle : **Fenrir v1.5 = v55975** (la 55 975ᵉ version du bot), état au 11/12/2026. Entraînée en plus
-contre Rain, elle remplace Fenrir v1.4 (v53610). En simulation, elle marque 41 % des buts contre Rain (Fenrir v1.4 : 27 %),
+Version actuelle : **Fenrir v1.6 = v58055** (la 58 055ᵉ version du bot), depuis le 19/12/2026.
+
+Fenrir v1.5 (v55975), état au 11/12/2026 : entraînée en plus contre Rain, elle a remplacé Fenrir v1.4 (v53610). En simulation, elle marque 41 % des buts contre Rain (Fenrir v1.4 : 27 %),
 62 % contre Ripple (Fenrir v1.4 : 60 %) et 65 % contre Nexto (Fenrir v1.4 : 68 %). Dans le vrai jeu, le 11/12/2026,
 elle bat Fenrir v1.4 5-2. Fenrir v1.4 avait battu Ripple à l'aller et au retour (13-8, 14-13) et Nexto 11-5.
 
